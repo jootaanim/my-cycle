@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import math, os
 
-OUT = "/workspace/downloads/my-cycle-store-v1.0.0/feature-graphic-1024x500.png"
+OUT = "/workspace/downloads/my-cycle-store-v1.0.2/feature-graphic-1024x500.png"
 FONT = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf"
 W, H = 1024, 500
 
@@ -45,18 +45,18 @@ img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 d = ImageDraw.Draw(img)
 
 # app icon on the left
-icon = Image.open("/workspace/downloads/my-cycle-store-v1.0.0/icon-512.png").resize((116, 116), Image.LANCZOS)
+icon = Image.open("/workspace/downloads/my-cycle-store-v1.0.2/icon-512.png").resize((116, 116), Image.LANCZOS)
 mask = Image.new("L", (116, 116), 0)
 ImageDraw.Draw(mask).rounded_rectangle([0, 0, 115, 115], radius=28, fill=255)
 img.paste(icon, (64, 62), mask)
 d = ImageDraw.Draw(img)
 
 text(d, (64, 212), "초간단생리달력", 72, (25, 31, 40), bold=2)
-text(d, (68, 314), "생리 주기 기록부터 약 먹을 시간 알림까지\n가장 간단하게 챙기세요", 28, (78, 89, 104), bold=1, spacing=10)
+text(d, (68, 314), "생리 주기 기록부터 다음 예정일·가임기까지\n가장 간단하게 챙기세요", 28, (78, 89, 104), bold=1, spacing=10)
 
-# pill tag
+# feature tag
 rounded(d, [66, 414, 314, 458], 22, (253, 233, 237), outline=(242, 184, 196), width=2)
-text(d, (190, 436), "생리 주기 + 복약 알림", 18, (240, 68, 82), bold=1, anchor="mm")
+text(d, (190, 436), "생리 주기 · 가임기 예측", 18, (240, 68, 82), bold=1, anchor="mm")
 rounded(d, [326, 414, 530, 458], 22, (255, 255, 255), outline=(225, 229, 234), width=2)
 text(d, (428, 436), "토스처럼 깔끔하게", 18, (78, 89, 104), bold=1, anchor="mm")
 

@@ -50,7 +50,7 @@ internal fun MainActivity.buildTodayScreen(): View {
         orientation = LinearLayout.HORIZONTAL
         setPadding(dp(16f), dp(8f), dp(16f), 0)
     }
-    val startBtn = pillButton(
+    val startBtn = roundedButton(
         text = getString(R.string.period_start),
         textColor = col(if (canStart) R.color.rose_deep else R.color.disabled),
         bg = col(R.color.card),
@@ -64,7 +64,7 @@ internal fun MainActivity.buildTodayScreen(): View {
         isClickable = canStart
         setOnClickListener { onStartClicked(selectedDate) }
     }
-    val endBtn = pillButton(
+    val endBtn = roundedButton(
         text = getString(R.string.period_end),
         textColor = col(if (canEnd) R.color.rose_deep else R.color.disabled),
         bg = col(R.color.card),
@@ -103,15 +103,6 @@ internal fun MainActivity.buildTodayScreen(): View {
         rightMargin = dp(16f)
     })
 
-    // ── 복약 알림 (스위치가 켜져 있을 때만 표시): 오늘 복용 완료 체크 ──
-    if (data.pill.enabled) {
-        col.addView(buildPillTodayCard(today), matchWrap().apply {
-            leftMargin = dp(16f)
-            rightMargin = dp(16f)
-            topMargin = dp(12f)
-        })
-    }
-
     // ── 최근 주기 기록 ──
     col.addView(buildRecentRecordsHeader())
     col.addView(buildRecordCardsRow(today))
@@ -135,7 +126,7 @@ private fun MainActivity.buildWeekStrip(today: LocalDate): View {
         styledText(weekMonthLabel(weekStart), 14f, col(R.color.text_primary), bold = true).apply { tag = "week_month_label" },
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
-    val todayBtn = pillButton(
+    val todayBtn = roundedButton(
         text = getString(R.string.today),
         textColor = col(R.color.text_primary),
         bg = col(R.color.card),
@@ -366,7 +357,7 @@ private fun MainActivity.buildRecentRecordsHeader(): View {
         styledText(getString(R.string.recent_records), 18f, col(R.color.text_primary), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
-    val addBtn = pillButton(
+    val addBtn = roundedButton(
         text = getString(R.string.add_record),
         textColor = col(R.color.rose_deep),
         bg = col(R.color.card),
@@ -496,83 +487,5 @@ private fun MainActivity.buildEmptyRecordCard(index: Int, noRecordsAtAll: Boolea
             topMargin = dp(4f)
         }
     )
-    return card
-}
-
-private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
-    val pill = data.pill
-    val taken = data.isPillTaken(today)
-    val pack = PillCalculator.packStatus(today, pill)
-
-    val card = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        background = cardBackground(20f)
-        setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
-        tag = "pill_today_card"
-    }
-
-    val left = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-    }
-    val titleRow = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-    }
-    titleRow.addView(styledText(getString(R.string.today_pill_title), 15f, col(R.color.text_primary), bold = true))
-    titleRow.addView(
-        styledText(getString(R.string.pill_every_day, PillCalculator.timeText(pill)), 11f, col(R.color.rose_deep), bold = true).apply {
-            background = rounded(col(R.color.rose_soft), 10f)
-            setPadding(dp(8f), dp(4f), dp(8f), dp(4f))
-            tag = "pill_today_time"
-            contentDescription = getString(R.string.pill_today_time_desc, PillCalculator.timeText(pill))
-        },
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            leftMargin = dp(8f)
-        }
-    )
-    left.addView(titleRow)
-
-    if (pack != null) {
-        left.addView(
-            styledText(
-                pack.label,
-                12f,
-                col(if (pack.isPillDay) R.color.mint_deep else R.color.amber),
-                bold = true,
-            ).apply {
-                tag = "pill_today_pack"
-                setPadding(0, dp(6f), 0, 0)
-            }
-        )
-    }
-    left.addView(
-        styledText(
-            if (taken) getString(R.string.pill_taken_done_msg) else getString(R.string.pill_taken_hint),
-            12f,
-            col(R.color.text_muted),
-        ).apply {
-            setPadding(0, dp(4f), 0, 0)
-        }
-    )
-    card.addView(left)
-
-    val btn = pillButton(
-        text = getString(if (taken) R.string.pill_taken_done_btn else R.string.pill_taken_btn),
-        textColor = col(if (taken) R.color.mint_deep else R.color.rose_deep),
-        bg = col(if (taken) R.color.mint_soft else R.color.card),
-        strokeColor = if (taken) 0 else col(R.color.rose_border),
-        tag = "btn_taken_today",
-        heightDp = 42f,
-        radiusDp = 21f,
-        sizeSp = 13f,
-    ).apply {
-        contentDescription = getString(if (taken) R.string.pill_taken_clear_desc else R.string.pill_taken_set_desc)
-        setOnClickListener { togglePillTaken(today) }
-    }
-    card.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)).apply {
-        leftMargin = dp(10f)
-    })
     return card
 }

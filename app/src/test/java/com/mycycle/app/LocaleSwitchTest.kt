@@ -132,7 +132,7 @@ class LocaleSwitchTest {
         clickTag(act, "tab_settings")
         assertTrue(allTexts(act).contains("Average cycle length"))
         assertEquals("28 days", textOf(act, "cycle_value"))
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
         assertTrue(textOf(act, "local_only_notice").contains("stored only on this device"))
     }
 
@@ -163,7 +163,7 @@ class LocaleSwitchTest {
         clickTag(act, "tab_settings")
         assertTrue(allTexts(act).contains("平均周期の長さ"))
         assertEquals("28日", textOf(act, "cycle_value"))
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
     }
 
     // ───────────── 한국어(기존 문구 그대로) ─────────────
@@ -192,7 +192,7 @@ class LocaleSwitchTest {
         clickTag(act, "tab_settings")
         assertTrue(allTexts(act).contains("평균 주기 길이"))
         assertEquals("28일", textOf(act, "cycle_value"))
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
     }
 
     // ───────────── 10개 언어 리소스·locales_config ─────────────
@@ -218,10 +218,21 @@ class LocaleSwitchTest {
             assertTrue("app_name length <= 30 for $tag", name.length <= 30)
             for (id in listOf(
                 R.string.tab_today, R.string.tab_calendar, R.string.tab_settings,
-                R.string.period_start, R.string.period_end, R.string.pill_disclaimer,
-                R.string.guide_note, R.string.pill_privacy_notif_title, R.string.date_md_e_pattern,
+                R.string.period_start, R.string.period_end, R.string.local_only_notice,
+                R.string.guide_note, R.string.date_md_e_pattern,
             )) {
                 assertTrue("non-blank resource for $tag", c.getString(id).isNotBlank())
+            }
+            // v1.0.2: 복약 알림 전용 문자열이 10개 언어 모두에서 제거되었다
+            for (removed in listOf(
+                "pill_reminder_title", "pill_disclaimer", "today_pill_title",
+                "pill_channel_name", "toast_pill_on", "pill_default_title",
+            )) {
+                assertEquals(
+                    "removed resource $removed for $tag",
+                    0,
+                    c.resources.getIdentifier(removed, "string", c.packageName),
+                )
             }
             // 각 언어 문구가 서로 달라 실제 번역이 들어 있는지 확인(영어 기본값과 중복 아님)
             if (tag != "en") {

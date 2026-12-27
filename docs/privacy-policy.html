@@ -33,14 +33,14 @@
   <div class="card">
     <div class="pill">개인정보처리방침</div>
     <h1>초간단생리달력 개인정보처리방침</h1>
-    <div class="meta">앱 이름: 초간단생리달력 (패키지명: com.jootaanim.mycycle) · 시행일: 2026년 12월 27일 · 버전 1.0.0</div>
+    <div class="meta">앱 이름: 초간단생리달력 (패키지명: com.jootaanim.mycycle) · 시행일: 2026년 12월 27일 · 버전 1.0.2</div>
 
-    <p>초간단생리달력(이하 “앱”)은 이용자의 생리 주기 기록을 <strong>이용자의 기기 내부에만 저장</strong>하고, 개발자의 서버로 전송하거나 수집하지 않습니다. 회원가입·로그인·계정이 없으며, 앱은 광고 게재를 위해 Google AdMob을 사용하고, 복약 알림을 위해 기기 안에서만 로컬 알림을 예약합니다. 이 방침은 앱이 어떤 정보를 저장하고 광고 서비스가 어떤 정보를 처리할 수 있는지 설명합니다.</p>
+    <p>초간단생리달력(이하 “앱”)은 이용자의 생리 주기 기록을 <strong>이용자의 기기 내부에만 저장</strong>하고, 개발자의 서버로 전송하거나 수집하지 않습니다. 회원가입·로그인·계정이 없으며, 앱은 광고 게재를 위해 Google AdMob을 사용합니다. 이 방침은 앱이 어떤 정보를 저장하고 광고 서비스가 어떤 정보를 처리할 수 있는지 설명합니다.</p>
 
     <h2>1. 개발자가 수집하지 않는 정보</h2>
     <ul>
       <li>이름, 전화번호, 이메일 주소, 생년월일, 주소, 연락처, 사진, 위치 등 개인을 식별하는 정보를 요청하거나 서버로 전송하지 않습니다.</li>
-      <li>생리 시작일·종료일, 주기 설정, 복약 알림 설정, 복용 완료 체크 등 앱에 입력한 건강 관련 기록은 <strong>기기 외부로 전송되지 않습니다</strong>. 개발자는 해당 기록에 접근할 수 없습니다.</li>
+      <li>생리 시작일·종료일, 주기 설정 등 앱에 입력한 생리 주기 기록은 <strong>기기 외부로 전송되지 않습니다</strong>. 개발자는 해당 기록에 접근할 수 없습니다.</li>
       <li>별도의 개발자 서버, 분석 도구, 계정 시스템을 운영하지 않습니다.</li>
     </ul>
 
@@ -49,20 +49,17 @@
     <table>
       <tr><th>생리 기록</th><td>생리 시작일, 종료일(진행 중인 경우 없음), 기록 식별자</td></tr>
       <tr><th>주기 설정</th><td>평균 주기 길이, 평균 생리 기간, 실제 평균 주기 자동 반영 여부</td></tr>
-      <tr><th>복약 알림 설정·복용 기록</th><td>복약 알림 켜기/끄기, 매일 알림 시각, 알림 제목·문구, 잠금화면·알림 단순 문구 표시 여부, 복용·휴약 주기 표시 설정(복용 일수·휴약 일수·시작일), 날짜별 복용 완료 체크</td></tr>
       <tr><th>백업 파일</th><td>이용자가 “JSON 백업 내보내기”를 직접 실행한 경우에만, 이용자가 선택한 저장 위치에 백업 파일을 만듭니다. 백업 파일은 앱이 자동으로 외부에 전송하지 않으며, 이용자가 직접 보관·이동·삭제합니다.</td></tr>
     </table>
-    <div class="note">기기 내부에 저장된 생리 기록·복약 알림 설정·복용 완료 체크는 앱의 <strong>설정 → 전체 기록 초기화</strong>로 모두 삭제하거나, 앱을 삭제(제거)하면 함께 삭제됩니다. 기기를 분실하거나 다른 사람이 잠금을 해제해 사용하는 경우를 대비해 기기 잠금을 설정해 주세요.</div>
+    <div class="note">기기 내부에 저장된 생리 기록과 설정은 앱의 <strong>설정 → 전체 기록 초기화</strong>로 모두 삭제하거나, 앱을 삭제(제거)하면 함께 삭제됩니다. 기기를 분실하거나 다른 사람이 잠금을 해제해 사용하는 경우를 대비해 기기 잠금을 설정해 주세요.</div>
 
     <h2>3. 앱 권한</h2>
     <table>
       <tr><th>INTERNET</th><td>하단 배너 광고(Google AdMob)를 불러오기 위해 사용합니다.</td></tr>
       <tr><th>ACCESS_NETWORK_STATE</th><td>광고를 불러올 수 있는 네트워크 상태를 확인하기 위해 사용합니다.</td></tr>
       <tr><th>com.google.android.gms.permission.AD_ID</th><td>Android 13 이상에서 광고 식별자(광고 ID)를 사용하기 위한 선언으로, Google AdMob SDK가 사용합니다.</td></tr>
-      <tr><th>android.permission.POST_NOTIFICATIONS</th><td>Android 13 이상에서 복약 알림(로컬 알림)을 표시하기 위해 사용합니다. 이용자가 설정 탭의 복약 알림 스위치를 켤 때 권한을 요청하며, 허용하지 않아도 앱의 다른 기능은 그대로 사용할 수 있습니다.</td></tr>
-      <tr><th>android.permission.RECEIVE_BOOT_COMPLETED</th><td>기기를 재부팅하거나 앱이 업데이트된 뒤에도 예약해 둔 복약 알림이 이어지도록 다시 등록하기 위해 사용합니다.</td></tr>
     </table>
-    <p>앱은 저장소·연락처·위치·카메라·마이크 권한을 요청하지 않으며, 정확한 알람 권한(SCHEDULE_EXACT_ALARM)도 사용하지 않습니다. 백업 파일의 저장·불러오기는 시스템 문서 선택기를 통해 이용자가 직접 고른 위치에만 접근합니다.</p>
+    <p>앱은 저장소·연락처·위치·카메라·마이크 권한을 요청하지 않습니다. 백업 파일의 저장·불러오기는 시스템 문서 선택기를 통해 이용자가 직접 고른 위치에만 접근합니다.</p>
 
     <h2>4. 광고 및 제3자(Google AdMob) 처리</h2>
     <p>앱 하단에는 Google AdMob(Google LLC)이 게재하는 배너 광고가 표시됩니다. Google은 광고 게재·맞춤설정·측정·부정행위 방지를 위해 다음과 같은 정보를 수집·처리할 수 있습니다.</p>
@@ -79,49 +76,37 @@
     </ul>
     <div class="note">이용자는 기기의 <strong>설정 → Google → 광고</strong>에서 광고 ID를 재설정하거나 맞춤 광고를 선택 해제할 수 있습니다. (제조사·Android 버전에 따라 메뉴 경로가 다를 수 있습니다.)</div>
 
-    <h2>5. 복약 알림(로컬 알림)</h2>
-    <p>설정 탭에서 복약 알림을 켜면, 앱은 이용자의 기기 안에서 <strong>매일 지정한 시각</strong>(기본 21:00)에 “약 먹을 시간입니다”와 같은 로컬 알림을 표시합니다. 이 알림은 외부 서버나 푸시 서비스를 거치지 않고 기기의 AlarmManager로 직접 예약되며, 알림을 표시한 뒤 다음 날 시각을 다시 예약합니다.</p>
-    <ul>
-      <li><strong>저장 위치</strong>: 알림 시각, 제목·문구, 단순 문구 표시 여부, 복용·휴약 주기 설정, 복용 완료 체크는 모두 기기 내부에만 저장되며 개발자 서버로 전송되지 않습니다.</li>
-      <li><strong>알림 권한</strong>: Android 13 이상에서는 복약 알림 스위치를 켤 때 알림 권한(POST_NOTIFICATIONS)을 요청합니다. 권한을 거부하면 알림이 표시되지 않으며, 기기 설정에서 언제든 허용할 수 있습니다.</li>
-      <li><strong>잠금화면·알림 개인정보 보호</strong>: “잠금화면·알림에 단순 문구 표시”를 켜면 잠금화면과 알림에 “오늘의 일정 알림”처럼 약에 관한 내용이 드러나지 않는 문구만 표시됩니다.</li>
-      <li><strong>재부팅 후 복원</strong>: 기기 재부팅·앱 업데이트·시간대 변경 시 예약된 알림을 다시 등록하기 위해 부팅 완료 브로드캐스트를 수신합니다(RECEIVE_BOOT_COMPLETED). 이 브로드캐스트로 다른 정보를 수집하지 않습니다.</li>
-      <li><strong>복용 기록</strong>: 오늘 탭의 “복용 완료” 체크는 날짜별로 기기 내부에만 저장되며, 추후 백업 파일에 포함되어 이용자가 직접 내보낼 때만 파일로 저장됩니다.</li>
-      <li><strong>알림 용도</strong>: 복약 알림은 이용자가 스스로 설정한 시간에 알려 주는 알림이며, 의학적 진단·복용 지시·예약 변경을 대신하지 않습니다. 복약에 관한 사항은 처방 의사·약사와 상담해 주세요.</li>
-    </ul>
-
-    <h2>6. 제3자 제공 및 국외 이전</h2>
+    <h2>5. 제3자 제공 및 국외 이전</h2>
     <p>개발자는 이용자로부터 개인정보를 수집하지 않으므로 제3자에게 제공할 개인정보가 없습니다. 다만 위 4항의 광고 서비스 제공을 위해 Google이 정보를 처리하며, 이는 Google의 정책에 따른 국외 이전을 포함할 수 있습니다.</p>
 
-    <h2>7. 보관 기간 및 파기</h2>
+    <h2>6. 보관 기간 및 파기</h2>
     <p>생리 기록과 설정은 이용자의 기기에 저장되어 있는 동안 보관됩니다. 이용자가 앱 내에서 기록을 수정·삭제하거나 전체 기록 초기화를 실행하거나 앱을 삭제하면 해당 정보는 즉시 삭제됩니다. 이용자가 내보낸 백업 파일은 이용자가 직접 삭제할 때까지 이용자가 선택한 저장 위치에 남아 있습니다.</p>
 
-    <h2>8. 아동의 개인정보</h2>
+    <h2>7. 아동의 개인정보</h2>
     <p>앱은 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 알면서 수집하지 않습니다. 앱이 아동의 개인정보를 수집한다는 사실을 알게 된 경우 문의 이메일로 알려 주시면 필요한 조치를 취하겠습니다.</p>
 
-    <h2>9. 건강 정보 관련 안내</h2>
+    <h2>8. 건강 정보 관련 안내</h2>
     <p>앱이 표시하는 다음 생리 예정일, 배란일, 가임기 등은 이용자가 기록한 날짜와 설정값을 바탕으로 한 <strong>참고용 예측</strong>입니다. 스트레스, 수면, 질환, 약물 등에 따라 달라질 수 있으며, <strong>의료 진단·치료 또는 피임·임신 판단의 목적으로 사용할 수 없습니다</strong>. 건강 상태가 걱정되는 경우 의료 전문가와 상담해 주세요.</p>
 
-    <h2>10. 이용자의 권리</h2>
+    <h2>9. 이용자의 권리</h2>
     <ul>
       <li>앱의 오늘·달력 탭에서 기록을 열람·수정·삭제할 수 있습니다.</li>
       <li>설정 → 전체 기록 초기화로 기기 내 모든 기록과 설정을 삭제할 수 있습니다.</li>
-      <li>설정 → JSON 백업 내보내기·가져오기로 기록과 복약 알림 설정을 파일로 옮기거나 되돌릴 수 있습니다.</li>
-      <li>설정 → 복약 알림에서 알림을 끄거나 시각·문구를 바꿀 수 있고, 오늘 탭에서 복용 완료 체크를 해제할 수 있습니다.</li>
+      <li>설정 → JSON 백업 내보내기·가져오기로 기록과 설정을 파일로 옮기거나 되돌릴 수 있습니다.</li>
       <li>광고 ID에 대한 선택은 위 4항의 기기 설정에서 변경할 수 있습니다.</li>
     </ul>
 
-    <h2>11. 방침의 변경</h2>
+    <h2>10. 방침의 변경</h2>
     <p>앱 기능이나 관련 법령·정책이 바뀌면 이 방침을 개정할 수 있습니다. 중요한 변경이 있는 경우 이 페이지에 변경 내용과 시행일을 게시합니다. 개정된 방침은 게시한 날부터 효력이 있습니다.</p>
 
-    <h2>12. 문의처</h2>
+    <h2>11. 문의처</h2>
     <p>개인정보처리방침 또는 앱의 개인정보 처리에 관한 문의는 아래 이메일로 보내 주세요.</p>
     <ul>
       <li>이메일: <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a></li>
     </ul>
 
     <h2>English summary</h2>
-    <p><strong>초간단생리달력 (com.jootaanim.mycycle)</strong> stores all period records and settings only on your device. The developer does not collect or transmit your health data and does not operate any server or account system. The app shows banner ads through Google AdMob, which may collect an advertising ID, device/app information, approximate location derived from IP, ad interactions, and diagnostics for ad serving, measurement, and fraud prevention under Google’s privacy policy. If you enable the daily medication reminder, the reminder time, title, message, privacy-display option, pill-pack display settings, and intake check marks are stored only on your device; the app schedules local notifications with AlarmManager and requests the notification permission on Android 13+ when you turn the reminder on, and uses RECEIVE_BOOT_COMPLETED only to restore the scheduled reminder after reboot. No reminder data is sent to the developer. You can reset or opt out of personalized ads in your device’s Google Ads settings. Predictions are for reference only and are not medical advice. For privacy inquiries, contact <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a>.</p>
+    <p><strong>초간단생리달력 (com.jootaanim.mycycle)</strong> stores all period records and settings only on your device. The developer does not collect or transmit your health data and does not operate any server or account system. The app shows banner ads through Google AdMob, which may collect an advertising ID, device/app information, approximate location derived from IP, ad interactions, and diagnostics for ad serving, measurement, and fraud prevention under Google’s privacy policy. The app requests only the INTERNET, ACCESS_NETWORK_STATE, and AD_ID permissions used for the AdMob banner ad. You can reset or opt out of personalized ads in your device’s Google Ads settings. Predictions are for reference only and are not medical advice. For privacy inquiries, contact <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a>.</p>
   </div>
   <footer>© 2026 초간단생리달력 · <a href="./">홈으로</a></footer>
 </div>

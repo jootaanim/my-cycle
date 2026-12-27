@@ -9,7 +9,7 @@ import java.util.Locale
  * 앱 전역에서 현재 언어(로케일)의 리소스 문자열을 읽는 도우미.
  *
  * - UI 레이어는 Activity/Context 의 getString 을 그대로 써도 되지만,
- *   CycleCalculator·PillCalculator·BackupCodec·날짜 표기처럼 Context 없이 동작하는
+ *   CycleCalculator·BackupCodec·날짜 표기처럼 Context 없이 동작하는
  *   순수 로직도 같은 언어 문자열을 내야 하므로, Application/Activity 가 자기 Resources 를
  *   여기에 연결(attach)해 두고 로직은 AppLocale.get(...) 으로 읽는다.
  * - 기본 values/ 는 영어, 한국어는 values-ko/ 에 있다. 10개 언어 외의 기기 언어는

@@ -2,7 +2,7 @@
 <!-- English (default) strings. Generated for v1.0.1 10-language support. -->
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/my-cycle/privacy-policy.html</string>
-    <string name="app_version_label" translatable="false">v1.0.1</string>
+    <string name="app_version_label" translatable="false">v1.0.2</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/1374629444</string>
 
     <string name="app_name">Simple Period Tracker</string>
@@ -42,17 +42,6 @@
     <string name="first_record_add">Add first\nrecord</string>
     <string name="record_add_short">Add\nrecord</string>
     <string name="previous_record_add">Add previous\nrecord</string>
-    <string name="today_pill_title">Today\'s medicine</string>
-    <string name="pill_every_day">Daily %1$s</string>
-    <string name="pill_today_time_desc">Daily pill reminder at %1$s</string>
-    <string name="pill_taken_done_msg">Marked as taken today</string>
-    <string name="pill_taken_hint">Tap the button if you\'ve taken it today</string>
-    <string name="pill_taken_done_btn">✓ Taken</string>
-    <string name="pill_taken_btn">Mark as taken</string>
-    <string name="pill_taken_clear_desc">Unmark as taken</string>
-    <string name="pill_taken_set_desc">Mark as taken today</string>
-    <string name="pill_pack_pill_day">Pill day %1$d of %2$d</string>
-    <string name="pill_pack_rest_day">Rest day %1$d of %2$d</string>
     <string name="badge_no_record">No records</string>
     <string name="status_no_record_detail">Log your period start date to see your next expected date</string>
     <string name="badge_period_ongoing">On period</string>
@@ -85,11 +74,6 @@
     <string name="err_backup_period_over_20">A record exceeds 20 days</string>
     <string name="err_ongoing_multiple">More than one ongoing period record</string>
     <string name="err_overlap_records">Period records overlap</string>
-    <string name="err_pill_time">Invalid reminder time</string>
-    <string name="err_pill_days">Pill days (1–90) is invalid</string>
-    <string name="err_rest_days">Rest days (0–30) is invalid</string>
-    <string name="toast_perm_granted">Notification permission granted</string>
-    <string name="toast_perm_denied">Without notification permission, pill reminders won\'t appear. Please allow notifications in device settings</string>
     <string name="toast_period_started">Period started</string>
     <string name="toast_future_date">You can\'t record a future date</string>
     <string name="toast_cant_start_here">You can\'t start a period on this date</string>
@@ -110,16 +94,6 @@
     <string name="dialog_title_delete_record">Delete record</string>
     <string name="dialog_delete_record_msg">Delete the period record starting on %1$s?</string>
     <string name="toast_record_deleted">Record deleted</string>
-    <string name="toast_perm_hint_settings">Allow notifications in device settings to see pill reminders</string>
-    <string name="toast_pill_on">Pill reminder set for %1$s every day</string>
-    <string name="toast_pill_off">Pill reminder turned off</string>
-    <string name="toast_pill_time_changed">Reminder time changed to %1$s</string>
-    <string name="toast_pill_taken">Marked as taken</string>
-    <string name="toast_pill_untaken">Taken check cleared</string>
-    <string name="dialog_title_pill_title">Notification title</string>
-    <string name="dialog_title_pill_body">Notification message</string>
-    <string name="toast_enter_content">Please enter a message</string>
-    <string name="toast_pill_changed">Notification %1$s updated</string>
     <string name="dialog_title_reset_all">Reset all records</string>
     <string name="dialog_reset_all_msg">All period records and settings on this device will be deleted. This can\'t be undone.</string>
     <string name="btn_reset">Reset</string>
@@ -181,28 +155,6 @@
     <string name="app_version">App version</string>
     <string name="local_only_notice">All cycle records are stored only on this device and are never sent to an external server.</string>
     <string name="admob_notice">Ads at the bottom are served by Google AdMob, and your advertising ID may be used for ad personalization.</string>
-    <string name="pill_reminder_title">Pill reminder</string>
-    <string name="pill_status_on">We\'ll remind you to take your medicine every day at %1$s</string>
-    <string name="pill_status_off">Turn on to get a daily reminder at your chosen time</string>
-    <string name="pill_time_label">Reminder time</string>
-    <string name="pill_privacy_title">Show a generic message on lock screen &amp; notifications</string>
-    <string name="pill_privacy_sub">When on, notifications show only \"%1$s\"</string>
-    <string name="pill_preview_label">Notification preview</string>
-    <string name="pill_pack_title">Show pill &amp; rest cycle</string>
-    <string name="pill_pack_sub">Show N pill days and M rest days on the Today tab</string>
-    <string name="pill_pack_today">Today: %1$s</string>
-    <string name="pill_pack_start_hint">Starts today as pill day 1</string>
-    <string name="pill_days_title">Pill days</string>
-    <string name="pill_days_range">1–90 days</string>
-    <string name="rest_days_title">Rest days</string>
-    <string name="rest_days_range">0–30 days</string>
-    <string name="pill_disclaimer">Pill reminders are only time alerts. Consult your doctor or pharmacist for the correct way to take your medicine or any changes.</string>
-    <string name="pill_default_title">Time for your medicine</string>
-    <string name="pill_default_body">Don\'t forget to log your day too</string>
-    <string name="pill_privacy_notif_title">Today\'s schedule reminder</string>
-    <string name="pill_privacy_notif_body">Tap the notification for details</string>
-    <string name="pill_channel_name">Pill reminder</string>
-    <string name="pill_channel_desc">Daily reminder to take your medicine</string>
     <string name="date_md_e_pattern">MMM d (EEE)</string>
     <string name="date_header_pattern">MMM d EEE</string>
     <string name="date_full_pattern">MMM d, yyyy (EEE)</string>

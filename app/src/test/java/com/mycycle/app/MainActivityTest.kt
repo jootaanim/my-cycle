@@ -172,7 +172,7 @@ class MainActivityTest {
         clickTag(act, "tab_settings")
         assertNotNull(findTag(act.window.decorView, "settings_screen"))
         assertTrue(allTexts(act).contains("평균 주기 길이"))
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
         assertTrue(textOf(act, "local_only_notice").contains("기기 내부에만 저장"))
         assertTrue(textOf(act, "admob_notice").contains("AdMob"))
 
@@ -460,6 +460,67 @@ class MainActivityTest {
     }
 
     @Test
+    fun noPillRemnants_uiStringsResourcesAndManifest() {
+        seed(listOf(rec("a", "2026-12-18", "2026-12-23")))
+        val act = launch()
+
+        // 오늘 탭: 복약 카드·복용 완료 버튼·문구가 없어야 한다
+        assertNull(findTag(act.window.decorView, "pill_today_card"))
+        assertNull(findTag(act.window.decorView, "btn_taken_today"))
+        val todayTexts = allTexts(act)
+        assertFalse(todayTexts.any { it.contains("복약") || it.contains("오늘의 약") || it.contains("복용") })
+
+        // 설정 탭: 복약 알림 카드가 없어야 한다
+        clickTag(act, "tab_settings")
+        assertNull(findTag(act.window.decorView, "settings_pill_card"))
+        assertNull(findTag(act.window.decorView, "pill_switch"))
+        val settingsTexts = allTexts(act)
+        assertFalse(settingsTexts.any { it.contains("복약") || it.contains("약 먹을") || it.contains("복용") || it.contains("휴약") })
+        // 생리 주기 예측 참고용 문구·백업·개인정보 링크·버전 표시는 그대로 남는다
+        assertNotNull(findTag(act.window.decorView, "settings_cycle_card"))
+        assertNotNull(findTag(act.window.decorView, "settings_guide_card"))
+        assertNotNull(findTag(act.window.decorView, "settings_backup_card"))
+        assertNotNull(findTag(act.window.decorView, "settings_info_card"))
+        assertNotNull(findTag(act.window.decorView, "btn_privacy"))
+        assertTrue(settingsTexts.any { it.contains("의료 진단") })
+        assertEquals("v1.0.2", textOf(act, "app_version"))
+
+        // 달력 탭도 복약 문구 없음
+        clickTag(act, "tab_calendar")
+        assertFalse(allTexts(act).any { it.contains("복약") || it.contains("복용") })
+
+        // 10개 언어 리소스에서 알림 전용 문자열이 모두 사라졌다
+        val removedKeys = listOf(
+            "today_pill_title", "pill_reminder_title", "pill_disclaimer", "pill_channel_name",
+            "pill_channel_desc", "pill_privacy_notif_title", "pill_default_title", "pill_pack_title",
+            "toast_pill_on", "dialog_title_pill_title", "err_pill_time", "toast_perm_granted",
+        )
+        val locales = listOf("en", "ko", "ja", "zh-TW", "es", "pt-BR", "de", "fr", "id", "vi")
+        for (tag in locales) {
+            val config = android.content.res.Configuration(act.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(tag))
+            val c = act.createConfigurationContext(config)
+            for (key in removedKeys) {
+                assertEquals(
+                    "removed string $key ($tag)",
+                    0,
+                    c.resources.getIdentifier(key, "string", c.packageName),
+                )
+            }
+        }
+
+        // 매니페스트 권한: AdMob 권한만 남고 알림·부팅 권한은 없다
+        val perms = act.packageManager
+            .getPackageInfo(act.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+            .requestedPermissions?.toList() ?: emptyList()
+        assertTrue(perms.contains("android.permission.INTERNET"))
+        assertTrue(perms.contains("android.permission.ACCESS_NETWORK_STATE"))
+        assertTrue(perms.contains("com.google.android.gms.permission.AD_ID"))
+        assertFalse(perms.contains("android.permission.POST_NOTIFICATIONS"))
+        assertFalse(perms.contains("android.permission.RECEIVE_BOOT_COMPLETED"))
+    }
+
+    @Test
     fun admobIds_matchBuildVariant() {
         val act = launch()
         val appId = act.packageManager.getApplicationInfo(act.packageName, android.content.pm.PackageManager.GET_META_DATA)
@@ -483,7 +544,7 @@ class MainActivityTest {
         clickTag(act, "tab_calendar")
         assertEquals("2026년 12월", textOf(act, "cal_month_title"))
         clickTag(act, "tab_settings")
-        assertEquals("v1.0.1", textOf(act, "app_version"))
+        assertEquals("v1.0.2", textOf(act, "app_version"))
         clickTag(act, "tab_today")
         clickTag(act, "btn_start")
         assertEquals("생리 중", textOf(act, "gauge_badge"))

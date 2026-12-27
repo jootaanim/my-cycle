@@ -64,26 +64,6 @@ object BackupCodec {
             arr.put(o)
         }
         root.put("records", arr)
-
-        // 복약 알림 설정·복용 완료 체크(기기 내부·백업 모두 로컬 데이터)
-        val pill = data.pill
-        root.put(
-            "pill",
-            JSONObject()
-                .put("enabled", pill.enabled)
-                .put("hour", pill.hour)
-                .put("minute", pill.minute)
-                .put("title", pill.title)
-                .put("body", pill.body)
-                .put("privacyMode", pill.privacyMode)
-                .put("packEnabled", pill.packEnabled)
-                .put("pillDays", pill.pillDays)
-                .put("restDays", pill.restDays)
-                .put("packStartDate", pill.packStartDate?.toString() ?: JSONObject.NULL)
-        )
-        val taken = JSONArray()
-        data.pillTakenDates.sorted().forEach { taken.put(it) }
-        root.put("pillTakenDates", taken)
         return root.toString(2)
     }
 
@@ -150,42 +130,8 @@ object BackupCodec {
             }
         }
 
-        // 복약 알림 설정(없던 백업이면 기본값 — 꺼짐·21:00)
-        val pillJson = root.optJSONObject("pill")
-        val pill = PillSettings(
-            enabled = pillJson?.optBoolean("enabled", false) ?: false,
-            hour = pillJson?.optInt("hour", 21) ?: 21,
-            minute = pillJson?.optInt("minute", 0) ?: 0,
-            // 빈 문자열은 "기본 문구 사용"을 뜻한다 — 기본 문구는 기기 언어에 맞춰 표시 시점에 채운다.
-            title = (pillJson?.optString("title", "") ?: "").trim().take(PillSettings.MAX_TITLE_LEN),
-            body = (pillJson?.optString("body", "") ?: "").trim().take(PillSettings.MAX_BODY_LEN),
-            privacyMode = pillJson?.optBoolean("privacyMode", false) ?: false,
-            packEnabled = pillJson?.optBoolean("packEnabled", false) ?: false,
-            pillDays = pillJson?.optInt("pillDays", 21) ?: 21,
-            restDays = pillJson?.optInt("restDays", 7) ?: 7,
-            packStartDate = null,
-        )
-        if (pill.hour !in 0..23 || pill.minute !in 0..59) {
-            return BackupDecodeResult(null, AppLocale.get(R.string.err_pill_time))
-        }
-        if (pill.pillDays !in PillSettings.MIN_PILL_DAYS..PillSettings.MAX_PILL_DAYS) {
-            return BackupDecodeResult(null, AppLocale.get(R.string.err_pill_days))
-        }
-        if (pill.restDays !in PillSettings.MIN_REST_DAYS..PillSettings.MAX_REST_DAYS) {
-            return BackupDecodeResult(null, AppLocale.get(R.string.err_rest_days))
-        }
-        val packStartRaw = if (pillJson == null || pillJson.isNull("packStartDate")) null
-            else pillJson.optString("packStartDate", "").takeIf { it.isNotBlank() }
-        val packStart = packStartRaw?.let { parseDate(it) ?: return BackupDecodeResult(null, AppLocale.get(R.string.err_date_format, it)) }
-        val finalPill = pill.copy(packStartDate = packStart)
-
-        val takenArr = root.optJSONArray("pillTakenDates") ?: JSONArray()
-        val taken = LinkedHashSet<String>()
-        for (i in 0 until takenArr.length()) {
-            val raw = takenArr.optString(i, "")
-            parseDate(raw)?.let { taken.add(it.toString()) }
-        }
-        return BackupDecodeResult(CycleData(sorted, settings, finalPill, taken), null)
+        // 예전 버전 백업에 들어 있던 알림 관련 키는 읽지 않고 무시한다.
+        return BackupDecodeResult(CycleData(sorted, settings), null)
     }
 
     private fun parseDate(s: String): LocalDate? = try {

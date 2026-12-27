@@ -123,7 +123,7 @@ fun View.setMargins(left: Int = 0, top: Int = 0, right: Int = 0, bottom: Int = 0
     }
 }
 
-fun Context.pillButton(
+fun Context.roundedButton(
     text: String,
     textColor: Int,
     bg: Int,

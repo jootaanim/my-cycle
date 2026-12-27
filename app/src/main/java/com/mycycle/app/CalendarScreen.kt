@@ -42,7 +42,7 @@ internal fun MainActivity.buildCalendarScreen(): View {
         },
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
-    val todayBtn = pillButton(
+    val todayBtn = roundedButton(
         text = getString(R.string.today),
         textColor = col(R.color.text_primary),
         bg = col(R.color.card),
@@ -330,7 +330,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         orientation = LinearLayout.HORIZONTAL
         setPadding(0, dp(14f), 0, 0)
     }
-    val startBtn = pillButton(
+    val startBtn = roundedButton(
         getString(R.string.period_start),
         col(if (canStart) R.color.rose_deep else R.color.disabled),
         col(R.color.card),
@@ -344,7 +344,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         isClickable = canStart
         setOnClickListener { onStartClicked(date) }
     }
-    val endBtn = pillButton(
+    val endBtn = roundedButton(
         getString(R.string.period_end),
         col(if (canEnd) R.color.rose_deep else R.color.disabled),
         col(R.color.card),
@@ -367,7 +367,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(10f), 0, 0)
         }
-        val editBtn = pillButton(
+        val editBtn = roundedButton(
             getString(R.string.cal_btn_edit),
             col(R.color.text_primary),
             col(R.color.fill),
@@ -376,7 +376,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
             radiusDp = 14f,
             sizeSp = 14f,
         ).apply { setOnClickListener { showRecordDialog(record = record) } }
-        val deleteBtn = pillButton(
+        val deleteBtn = roundedButton(
             getString(R.string.cal_btn_delete),
             col(R.color.rose_deep),
             col(R.color.fill),
@@ -389,7 +389,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         editRow.addView(deleteBtn, LinearLayout.LayoutParams(0, dp(44f), 1f).apply { leftMargin = dp(5f) })
         card.addView(editRow)
     } else {
-        val addBtn = pillButton(
+        val addBtn = roundedButton(
             getString(R.string.cal_btn_add),
             col(R.color.text_primary),
             col(R.color.fill),
