@@ -32,7 +32,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mycycle.app"
+        // Play 전역 패키지명 com.mycycle.app 은 다른 개발자의 기존 앱이 사용 중이라 com.jootaanim.mycycle 로 변경 (2026-12-27)
+        applicationId = "com.jootaanim.mycycle"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
