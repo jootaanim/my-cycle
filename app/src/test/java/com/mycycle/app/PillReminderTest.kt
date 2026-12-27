@@ -274,6 +274,22 @@ class PillReminderTest {
     }
 
     @Test
+    fun settingsTab_pillCardShowsGuidanceDisclaimer() {
+        val act = launch()
+        clickTag(act, "tab_settings")
+        val pillCard = requireTag(act, "settings_pill_card")
+        val disclaimer = findTag(pillCard, "pill_disclaimer")
+        assertNotNull("복약 알림 카드 안에 안내 문구가 있어야 한다", disclaimer)
+        assertEquals(
+            "복약 알림은 시각 안내용이에요. 정확한 복용 방법·변경은 의사나 약사와 상담하세요.",
+            (disclaimer as TextView).text.toString()
+        )
+        // 복용·휴약 주기 설정을 켜도 안내 문구는 카드 안에 그대로 남는다
+        clickTag(act, "pill_pack_switch")
+        assertNotNull(findTag(requireTag(act, "settings_pill_card"), "pill_disclaimer"))
+    }
+
+    @Test
     fun notificationTap_opensTodayTab() {
         seed(CycleData(pill = PillSettings(enabled = true)))
         val act = launch()

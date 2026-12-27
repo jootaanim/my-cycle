@@ -86,7 +86,7 @@ private fun MainActivity.buildCycleSettingsCard(): View {
     card.addView(
         buildStepperRow(
             title = "평균 주기 길이",
-            subtitle = if (autoApplied) "지금은 실제 기록 평균 ${autoAvg}일을 적용 중" else "20일 ~ 45일",
+            subtitle = if (autoApplied) "실제 기록 평균 ${autoAvg}일 적용 중" else "20일 ~ 45일",
             subtitleHighlight = autoApplied,
             value = "${settings.cycleLength}일",
             minusTag = "cycle_minus",
@@ -525,7 +525,7 @@ private fun MainActivity.buildPillReminderCard(): View {
     val packTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     packTexts.addView(styledText("복용·휴약 주기 표시", 15f, col(R.color.text_primary), bold = true))
     packTexts.addView(
-        styledText("복용 N일·휴약 M일을 오늘 탭에 보여줘요 (알림은 매일)", 12f, col(R.color.text_muted)).apply {
+        styledText("복용 N일·휴약 M일을 오늘 탭에 표시", 12f, col(R.color.text_muted)).apply {
             setPadding(0, dp(4f), 0, 0)
         }
     )
@@ -584,5 +584,21 @@ private fun MainActivity.buildPillReminderCard(): View {
             )
         )
     }
+
+    // 안내 문구(계산 기준 안내 카드의 참고용 문구와 같은 톤)
+    val disclaimer = styledText(
+        "복약 알림은 시각 안내용이에요. 정확한 복용 방법·변경은 의사나 약사와 상담하세요.",
+        12f, col(R.color.text_muted)
+    ).apply {
+        setLineSpacing(0f, 1.35f)
+        tag = "pill_disclaimer"
+    }
+    card.addView(disclaimer, matchWrap().apply {
+        topMargin = dp(14f)
+    }.also { lp ->
+        disclaimer.background = rounded(col(R.color.fill), 12f)
+        disclaimer.setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+        lp.topMargin = dp(14f)
+    })
     return card
 }

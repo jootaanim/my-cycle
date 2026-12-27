@@ -318,7 +318,7 @@ class MainActivityTest {
 
         assertEquals("28일", textOf(act, "cycle_value"))
         assertEquals("5일", textOf(act, "period_value"))
-        assertTrue(allTexts(act).any { it.contains("실제 기록 평균 29일을 적용 중") })
+        assertTrue(allTexts(act).any { it.contains("실제 기록 평균 29일 적용 중") })
         assertTrue((requireTag(act, "auto_avg_switch") as androidx.appcompat.widget.SwitchCompat).isChecked)
 
         clickTag(act, "cycle_plus")

@@ -546,7 +546,7 @@ private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
     }
     left.addView(
         styledText(
-            if (taken) "오늘 복용을 완료했어요" else "복용했으면 오른쪽 버튼을 눌러 주세요",
+            if (taken) "오늘 복용을 완료했어요" else "오늘 복용했으면 여기서 체크하세요",
             12f,
             col(R.color.text_muted),
         ).apply {

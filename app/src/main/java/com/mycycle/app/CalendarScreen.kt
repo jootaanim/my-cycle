@@ -236,9 +236,14 @@ private fun MainActivity.buildCalendarCell(date: LocalDate, today: LocalDate): V
         date.koDayIndex() == 6 -> col(R.color.blue)
         else -> col(R.color.text_primary)
     }
-    inner.addView(styledText(date.dayOfMonth.toString(), 14.5f, numColor, bold = true).apply {
-        gravity = Gravity.CENTER
-    })
+    inner.addView(
+        styledText(date.dayOfMonth.toString(), 14.5f, numColor, bold = true).apply {
+            gravity = Gravity.CENTER
+            // 글자 폭·높이를 그대로 잡아 두 자리 날짜(10~31)가 잘리지 않게 한다.
+            includeFontPadding = false
+        },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    )
     val markColor: Int = when {
         !inMonth -> 0x00000000
         isToday -> col(R.color.rose_deep)
