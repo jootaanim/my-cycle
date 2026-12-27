@@ -1,0 +1,713 @@
+package com.mycycle.app
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.DatePicker
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.MobileAds
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+
+class MainActivity : AppCompatActivity() {
+
+    internal lateinit var store: CycleStore
+    internal var data: CycleData = CycleData()
+    internal var tab: Int = TAB_TODAY
+
+    /** 오늘 탭에서 선택한 날짜 */
+    internal var selectedDate: LocalDate = Clock.today()
+
+    /** 달력 탭에서 보고 있는 달과 선택한 날짜 */
+    internal var calMonth: YearMonth = YearMonth.from(Clock.today())
+    internal var calSelectedDate: LocalDate = Clock.today()
+
+    internal lateinit var root: FrameLayout
+    internal lateinit var pageHost: FrameLayout
+    internal lateinit var bottomArea: LinearLayout
+    internal lateinit var bannerSlot: FrameLayout
+    internal lateinit var bannerAdContainer: FrameLayout
+    internal lateinit var tabBar: LinearLayout
+    internal var pageScroll: ScrollView? = null
+    internal var bannerAdView: AdView? = null
+    internal var adExtraBottomPx: Int = 0
+    internal val tabViews = ArrayList<TextView>()
+
+    // 백업 파일 내보내기/가져오기 (기기 문서 선택기 — 인터넷 없이 로컬 파일로만 이동)
+    private val exportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> if (uri != null) writeBackupTo(uri) }
+
+    private val importLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) readBackupFrom(uri) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        store = CycleStore(this)
+        data = store.load()
+
+        val today = Clock.today()
+        selectedDate = today
+        calSelectedDate = today
+        calMonth = YearMonth.from(today)
+
+        savedInstanceState?.let { st ->
+            tab = st.getInt("tab", TAB_TODAY)
+            st.getString("selectedDate")?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.let { d -> selectedDate = d } }
+            st.getString("calSelectedDate")?.let { runCatching { LocalDate.parse(it) }.getOrNull()?.let { d -> calSelectedDate = d } }
+            st.getString("calMonth")?.let { runCatching { YearMonth.parse(it) }.getOrNull()?.let { m -> calMonth = m } }
+        }
+
+        setContentView(buildRoot())
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            pageHost.setPadding(0, bars.top, 0, 0)
+            bottomArea.setPadding(0, 0, 0, bars.bottom)
+            insets
+        }
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isNight()
+            isAppearanceLightNavigationBars = !isNight()
+        }
+
+        render()
+        showCrashLogIfAny()
+        setupBanner()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("tab", tab)
+        outState.putString("selectedDate", selectedDate.toString())
+        outState.putString("calSelectedDate", calSelectedDate.toString())
+        outState.putString("calMonth", calMonth.toString())
+    }
+
+    // ───────────────────────── 상태 저장·화면 갱신 ─────────────────────────
+
+    internal fun saveData(newData: CycleData) {
+        data = newData
+        store.save(data)
+    }
+
+    internal fun selectTab(index: Int) {
+        if (tab == index) return
+        tab = index
+        render()
+    }
+
+    internal fun render() {
+        if (!::pageHost.isInitialized) return
+        pageHost.removeAllViews()
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            tag = "page_scroll"
+            // 떠 있는 하단 탭바(+배너)에 가리지 않도록 하단 여백. 배너가 뜨면 그 높이만큼 더해진다.
+            setPadding(0, 0, 0, dp(108f) + adExtraBottomPx)
+        }
+        val content: View = when (tab) {
+            TAB_TODAY -> buildTodayScreen()
+            TAB_CALENDAR -> buildCalendarScreen()
+            else -> buildSettingsScreen()
+        }
+        scroll.addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        pageHost.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        pageScroll = scroll
+        updateTabBar()
+    }
+
+    private fun updateTabBar() {
+        for ((i, v) in tabViews.withIndex()) {
+            val selected = i == tab
+            v.setTextColor(col(if (selected) R.color.rose_deep else R.color.text_secondary))
+            v.background = rounded(col(if (selected) R.color.rose_soft else R.color.card), 15f)
+        }
+    }
+
+    // ───────────────────────── 기록 동작 ─────────────────────────
+
+    internal fun onStartClicked(date: LocalDate) {
+        val today = Clock.today()
+        if (CycleCalculator.canStartPeriod(date, today, data.records)) {
+            saveData(data.copy(records = CycleCalculator.startPeriod(data.records, date, today)))
+            selectedDate = date
+            calSelectedDate = date
+            toast("생리를 시작했어요")
+            render()
+        } else {
+            toast(if (date.isAfter(today)) "오늘 이후 날짜에는 기록할 수 없어요" else "이 날짜에는 생리를 시작할 수 없어요")
+        }
+    }
+
+    internal fun onEndClicked(date: LocalDate) {
+        val today = Clock.today()
+        if (CycleCalculator.canEndPeriod(date, today, data.records)) {
+            saveData(data.copy(records = CycleCalculator.endPeriod(data.records, date, today)))
+            selectedDate = date
+            calSelectedDate = date
+            toast("생리를 종료했어요")
+            render()
+        } else {
+            toast("진행 중인 생리가 없거나 선택할 수 없는 날짜예요")
+        }
+    }
+
+    /** 기록 추가/수정 다이얼로그. record != null이면 수정 모드. */
+    internal fun showRecordDialog(
+        record: PeriodRecord? = null,
+        prefillStart: LocalDate? = null,
+        prefillEnd: LocalDate? = null,
+        prefillOngoing: Boolean? = null,
+    ) {
+        val today = Clock.today()
+        var startDate: LocalDate = record?.start ?: prefillStart ?: selectedDate.let {
+            if (!it.isAfter(today) && data.recordCovering(it, today) == null) it else today
+        }
+        if (startDate.isAfter(today)) startDate = today
+        // 새 기록이 오늘 시작이면 '진행 중'을 기본값으로 둔다(과거 날짜면 종료일까지 채운다).
+        var ongoing: Boolean = record?.ongoing ?: prefillOngoing ?: (record == null && startDate == today)
+        var endDate: LocalDate? = record?.end ?: if (ongoing) null else (prefillEnd ?: startDate.plusDays((data.settings.periodLength - 1).toLong()))
+        if (endDate != null && endDate!!.isAfter(today)) endDate = today
+        if (endDate != null && endDate!!.isBefore(startDate)) endDate = startDate
+
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22f), dp(8f), dp(22f), dp(4f))
+        }
+
+        box.addView(styledText("시작일", 13f, col(R.color.text_secondary), bold = true).apply {
+            setPadding(dp(2f), dp(6f), 0, dp(6f))
+        })
+        val startLabel = dateRowButton(startDate.fullKo() + "  ▾").apply { tag = "dialog_start_date" }
+        box.addView(startLabel, matchWrap().apply { bottomMargin = dp(12f) })
+
+        box.addView(styledText("종료일", 13f, col(R.color.text_secondary), bold = true).apply {
+            setPadding(dp(2f), 0, 0, dp(6f))
+        })
+        val endLabel = dateRowButton("").apply { tag = "dialog_end_date" }
+        box.addView(endLabel, matchWrap().apply { bottomMargin = dp(8f) })
+
+        val ongoingCheck = CheckBox(this).apply {
+            text = "아직 생리가 끝나지 않았어요 (진행 중)"
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(col(R.color.text_secondary))
+            buttonTintList = android.content.res.ColorStateList.valueOf(col(R.color.rose))
+            isChecked = ongoing
+            tag = "dialog_ongoing_check"
+        }
+        box.addView(ongoingCheck, matchWrap().apply { bottomMargin = dp(4f) })
+
+        box.addView(styledText("시작일은 오늘까지, 종료일은 시작일 이후·오늘까지 고를 수 있어요.", 12f, col(R.color.text_muted)).apply {
+            setPadding(dp(2f), dp(2f), 0, dp(6f))
+            setLineSpacing(0f, 1.25f)
+        })
+
+        fun refreshLabels() {
+            startLabel.text = startDate.fullKo() + "  ▾"
+            if (ongoing) {
+                endLabel.text = "진행 중 (종료일 없음)"
+                endLabel.alpha = 0.45f
+                endLabel.isEnabled = false
+            } else {
+                val e = endDate ?: startDate
+                endLabel.text = e.fullKo() + "  ▾"
+                endLabel.alpha = 1f
+                endLabel.isEnabled = true
+            }
+        }
+        refreshLabels()
+
+        fun pickDate(initial: LocalDate, onPicked: (LocalDate) -> Unit) {
+            val picker = DatePickerDialogCompat(this, initial, today) { picked ->
+                onPicked(picked)
+                refreshLabels()
+            }
+            picker.show()
+        }
+
+        startLabel.setOnClickListener {
+            pickDate(startDate) { picked ->
+                startDate = picked
+                if (endDate == null || endDate!!.isBefore(startDate)) {
+                    if (!ongoing) endDate = startDate
+                }
+            }
+        }
+        endLabel.setOnClickListener {
+            val cur = endDate ?: startDate
+            pickDate(if (cur.isBefore(startDate)) startDate else cur) { picked ->
+                endDate = if (picked.isBefore(startDate)) startDate else picked
+            }
+        }
+        ongoingCheck.setOnCheckedChangeListener { _, checked ->
+            ongoing = checked
+            if (!checked && endDate == null) {
+                endDate = startDate.plusDays((data.settings.periodLength - 1).toLong())
+                    .let { if (it.isAfter(today)) today else it }
+                    .let { if (it.isBefore(startDate)) startDate else it }
+            }
+            refreshLabels()
+        }
+
+        val builder = MaterialAlertDialogBuilder(this)
+            .setTitle(if (record == null) "기록 추가" else "기록 수정")
+            .setView(box)
+            .setPositiveButton("저장", null)
+            .setNegativeButton("취소", null)
+        if (record != null) builder.setNeutralButton("삭제", null)
+
+        val dialog = builder.create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val endValue = if (ongoing) null else endDate
+                val result = if (record == null) {
+                    CycleCalculator.saveRecord(data.records, startDate, endValue, today)
+                } else {
+                    CycleCalculator.updateRecord(data.records, record.id, startDate, endValue, today)
+                }
+                if (result.ok) {
+                    saveData(data.copy(records = result.records))
+                    dialog.dismiss()
+                    render()
+                    toast(if (record == null) "기록을 추가했어요" else "기록을 수정했어요")
+                } else {
+                    toast(result.error ?: "기록을 저장하지 못했어요")
+                }
+            }
+            if (record != null) {
+                dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                    dialog.dismiss()
+                    confirmDeleteRecord(record)
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun dateRowButton(text: String): TextView = TextView(this).apply {
+        this.text = text
+        gravity = Gravity.CENTER_VERTICAL
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTextColor(col(R.color.text_primary))
+        typeface = boldTypeface()
+        includeFontPadding = false
+        setPadding(dp(16f), 0, dp(16f), 0)
+        minHeight = dp(50f)
+        isClickable = true
+        background = rippleBg(col(R.color.fill), 14f)
+    }
+
+    internal fun addPreviousRecordPrefill(slotIndex: Int) {
+        val today = Clock.today()
+        val desc = data.sortedRecords.sortedByDescending { it.start }
+        val prev = desc.getOrNull(slotIndex - 1)
+        if (prev == null) {
+            showRecordDialog(record = null, prefillStart = selectedDate.takeIf { !it.isAfter(today) } ?: today)
+            return
+        }
+        val cycle = CycleCalculator.effectiveCycle(data.records, data.settings)
+        val period = data.settings.periodLength
+        var s = prev.start.minusDays(cycle.toLong())
+        var e = s.plusDays((period - 1).toLong())
+        val latestAllowedEnd = prev.start.minusDays(1)
+        if (e.isAfter(latestAllowedEnd)) e = latestAllowedEnd
+        if (e.isAfter(today)) e = today
+        if (s.isAfter(e)) s = e
+        // 기존 기록과 겹치면 그 앞 날짜로 한 주기 더 물러난다.
+        var guard = 0
+        while (guard < 12 && data.records.any { o ->
+                val oe = o.coveredEnd(today)
+                !e.isBefore(o.start) && !oe.isBefore(s)
+            }
+        ) {
+            s = s.minusDays(cycle.toLong())
+            e = e.minusDays(cycle.toLong())
+            if (e.isAfter(today)) e = today
+            guard++
+        }
+        showRecordDialog(record = null, prefillStart = s, prefillEnd = e, prefillOngoing = false)
+    }
+
+    internal fun confirmDeleteRecord(record: PeriodRecord) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("기록 삭제")
+            .setMessage("${record.start.mdE()}에 시작한 생리 기록을 삭제할까요?")
+            .setPositiveButton("삭제") { _, _ ->
+                saveData(data.copy(records = CycleCalculator.deleteRecord(data.records, record.id)))
+                render()
+                toast("기록을 삭제했어요")
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
+    // ───────────────────────── 설정 동작 ─────────────────────────
+
+    internal fun changeCycleLength(delta: Int) {
+        val cur = data.settings.cycleLength
+        val next = (cur + delta).coerceIn(CycleSettings.MIN_CYCLE, CycleSettings.MAX_CYCLE)
+        if (next == cur) return
+        saveData(data.copy(settings = data.settings.copy(cycleLength = next)))
+        render()
+    }
+
+    internal fun changePeriodLength(delta: Int) {
+        val cur = data.settings.periodLength
+        val next = (cur + delta).coerceIn(CycleSettings.MIN_PERIOD, CycleSettings.MAX_PERIOD)
+        if (next == cur) return
+        saveData(data.copy(settings = data.settings.copy(periodLength = next)))
+        render()
+    }
+
+    internal fun setAutoAverage(enabled: Boolean) {
+        if (data.settings.autoAverage == enabled) return
+        saveData(data.copy(settings = data.settings.copy(autoAverage = enabled)))
+        render()
+    }
+
+    internal fun confirmResetAll() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("전체 기록 초기화")
+            .setMessage("기기 안의 모든 생리 기록과 설정이 삭제돼요. 되돌릴 수 없어요.")
+            .setPositiveButton("초기화") { _, _ ->
+                store.clear()
+                data = CycleData()
+                val t = Clock.today()
+                selectedDate = t
+                calSelectedDate = t
+                calMonth = YearMonth.from(t)
+                render()
+                toast("모든 기록을 초기화했어요")
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
+    // ───────────────────────── 백업 (JSON) ─────────────────────────
+
+    internal fun requestExport() {
+        val name = "my-cycle-backup-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + ".json"
+        try {
+            exportLauncher.launch(name)
+        } catch (_: Throwable) {
+            toast("저장할 위치를 열 수 없어요")
+        }
+    }
+
+    internal fun requestImport() {
+        try {
+            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+        } catch (_: Throwable) {
+            toast("가져올 파일을 열 수 없어요")
+        }
+    }
+
+    private fun writeBackupTo(uri: Uri) {
+        try {
+            val json = BackupCodec.encode(data)
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(json.toByteArray(Charsets.UTF_8))
+                out.flush()
+            } ?: throw IllegalStateException("no stream")
+            toast("백업 파일을 저장했어요")
+        } catch (_: Throwable) {
+            toast("백업 파일을 저장하지 못했어요")
+        }
+    }
+
+    private fun readBackupFrom(uri: Uri) {
+        try {
+            val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            if (text.isNullOrBlank()) {
+                toast("파일을 읽을 수 없어요")
+                return
+            }
+            val result = BackupCodec.decode(text)
+            if (result.data == null) {
+                toast(result.error ?: "백업 파일을 읽지 못했어요")
+                return
+            }
+            val incoming = result.data
+            MaterialAlertDialogBuilder(this)
+                .setTitle("백업 가져오기")
+                .setMessage("지금 기록 ${data.records.size}개를 백업 파일의 기록 ${incoming.records.size}개와 설정으로 바꿀까요?")
+                .setPositiveButton("가져오기") { _, _ ->
+                    saveData(incoming)
+                    val t = Clock.today()
+                    calMonth = YearMonth.from(calSelectedDate)
+                    render()
+                    toast("백업을 가져왔어요")
+                }
+                .setNegativeButton("취소", null)
+                .show()
+        } catch (_: Throwable) {
+            toast("백업 파일을 읽지 못했어요")
+        }
+    }
+
+    /** 테스트·복원용: JSON 문자열을 바로 반영한다. */
+    internal fun applyImportedData(json: String): Boolean {
+        val result = BackupCodec.decode(json)
+        val incoming = result.data ?: return false
+        saveData(incoming)
+        render()
+        return true
+    }
+
+    internal fun openPrivacyPolicy() {
+        val uri = Uri.parse(getString(R.string.privacy_policy_url))
+        try {
+            CustomTabsIntent.Builder().build().launchUrl(this, uri)
+        } catch (_: Throwable) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, uri))
+            } catch (_: Throwable) {
+                toast("브라우저를 열 수 없어요")
+            }
+        }
+    }
+
+    // ───────────────────────── 하단 광고 (Google AdMob) ─────────────────────────
+
+    private fun setupBanner() {
+        if (isTestEnvironment()) return
+        try {
+            MobileAds.initialize(this) {}
+            val widthDp = resources.configuration.screenWidthDp
+            val adView = AdView(this).apply {
+                adUnitId = getString(R.string.admob_banner_unit_id)
+                setAdSize(
+                    if (widthDp > 0) AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this@MainActivity, widthDp)
+                    else AdSize.BANNER
+                )
+                adListener = object : AdListener() {
+                    override fun onAdLoaded() {
+                        bannerSlot.visibility = View.VISIBLE
+                        bannerSlot.post { applyAdBottomInset(bannerSlot.height) }
+                    }
+
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        bannerSlot.visibility = View.GONE
+                        applyAdBottomInset(0)
+                    }
+                }
+            }
+            bannerAdContainer.addView(
+                adView,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { gravity = Gravity.CENTER }
+            )
+            bannerAdView = adView
+            adView.loadAd(AdRequest.Builder().build())
+        } catch (_: Throwable) {
+            bannerSlot.visibility = View.GONE
+        }
+    }
+
+    /** Robolectric 같은 테스트 환경인지 — 테스트에서는 광고 SDK를 초기화하지 않는다. */
+    private fun isTestEnvironment(): Boolean =
+        Build.FINGERPRINT.contains("robolectric", ignoreCase = true) ||
+            Build.MODEL.contains("robolectric", ignoreCase = true)
+
+    /**
+     * 배너가 보이는 동안 그 높이만큼 본문 스크롤의 하단 여백을 늘려, 마지막 내용이 배너·탭바에
+     * 가리지 않게 한다. 배너가 숨겨지면(로드 실패) 늘린 만큼 정확히 되돌린다.
+     */
+    internal fun applyAdBottomInset(extraPx: Int) {
+        val delta = extraPx - adExtraBottomPx
+        if (delta == 0) return
+        adExtraBottomPx = extraPx
+        pageScroll?.setPadding(pageScroll!!.paddingLeft, pageScroll!!.paddingTop, pageScroll!!.paddingRight, pageScroll!!.paddingBottom + delta)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        bannerAdView?.resume()
+    }
+
+    override fun onPause() {
+        bannerAdView?.pause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        bannerAdView?.destroy()
+        bannerAdView = null
+        super.onDestroy()
+    }
+
+    // ───────────────────────── 기본 레이아웃 ─────────────────────────
+
+    private fun buildRoot(): View {
+        root = FrameLayout(this).apply { setBackgroundColor(col(R.color.ground)) }
+
+        pageHost = FrameLayout(this)
+        root.addView(pageHost, FrameLayout.LayoutParams(MATCH, MATCH))
+
+        // 하단 고정 영역: [배너 광고 슬롯] + [떠 있는 하단 탭]. 배너는 탭바 바로 위에 놓인다.
+        // 로드 전·실패 시 슬롯을 GONE으로 둬 빈 공간이 생기지 않게 한다.
+        bottomArea = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        }
+        root.addView(
+            bottomArea,
+            FrameLayout.LayoutParams(MATCH, WRAP).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
+        )
+
+        bannerSlot = FrameLayout(this).apply {
+            visibility = View.GONE
+            setBackgroundColor(col(R.color.card))
+            tag = "banner_slot"
+        }
+        bottomArea.addView(bannerSlot, LinearLayout.LayoutParams(MATCH, WRAP))
+
+        val topLine = View(this).apply {
+            setBackgroundColor(col(R.color.divider))
+            layoutParams = FrameLayout.LayoutParams(MATCH, dp(1f))
+        }
+        bannerSlot.addView(topLine)
+
+        bannerAdContainer = FrameLayout(this).apply {
+            setPadding(0, dp(4f), 0, dp(2f))
+        }
+        bannerSlot.addView(
+            bannerAdContainer,
+            FrameLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(1f) }
+        )
+
+        tabBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(col(R.color.card), 21f)
+            elevation = dp(10f).toFloat()
+            clipToOutline = true
+            setPadding(dp(6f), 0, dp(6f), 0)
+            tag = "tab_bar"
+        }
+        bottomArea.addView(
+            tabBar,
+            LinearLayout.LayoutParams(MATCH, dp(60f)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setMargins(dp(16f), dp(6f), dp(16f), dp(12f))
+            }
+        )
+
+        val titles = listOf(
+            R.string.tab_today to "tab_today",
+            R.string.tab_calendar to "tab_calendar",
+            R.string.tab_settings to "tab_settings",
+        )
+        for ((i, def) in titles.withIndex()) {
+            val tv = TextView(this).apply {
+                text = getString(def.first)
+                gravity = Gravity.CENTER
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+                typeface = boldTypeface()
+                includeFontPadding = false
+                isClickable = true
+                isFocusable = true
+                tag = def.second
+                layoutParams = LinearLayout.LayoutParams(0, dp(48f), 1f).apply {
+                    topMargin = dp(6f)
+                    bottomMargin = dp(6f)
+                }
+                setOnClickListener { selectTab(i) }
+            }
+            tabViews.add(tv)
+            tabBar.addView(tv)
+        }
+        return root
+    }
+
+    // ───────────────────────── 공통 다이얼로그 ─────────────────────────
+
+    private fun showCrashLogIfAny() {
+        try {
+            val log = CrashLog.take(this) ?: return
+            val summary = log.lineSequence().take(16).joinToString("\n").take(1200)
+            MaterialAlertDialogBuilder(this)
+                .setTitle("지난 실행 오류 기록")
+                .setMessage("앱이 지난번에 예기치 않게 종료됐어요.\n아래 내용을 복사해 보내 주시면 원인을 빨리 찾을 수 있어요.\n\n$summary")
+                .setPositiveButton("오류 기록 복사") { _, _ ->
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("오류 기록", log))
+                    toast("오류 기록을 복사했어요")
+                }
+                .setNegativeButton("닫기", null)
+                .show()
+        } catch (_: Throwable) {
+            // 안전망 자체가 앱 시작을 막지 않게 한다.
+        }
+    }
+
+    internal fun toast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    companion object {
+        const val TAB_TODAY = 0
+        const val TAB_CALENDAR = 1
+        const val TAB_SETTINGS = 2
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+    }
+}
+
+/** Android DatePicker 를 감싼 간단한 날짜 선택 다이얼로그(최대 = 오늘). */
+class DatePickerDialogCompat(
+    private val activity: AppCompatActivity,
+    private val initial: LocalDate,
+    private val maxDate: LocalDate,
+    private val onPicked: (LocalDate) -> Unit,
+) {
+    fun show() {
+        val dp = android.app.DatePickerDialog(
+            activity,
+            { _: DatePicker, y: Int, m: Int, d: Int -> onPicked(LocalDate.of(y, m + 1, d)) },
+            initial.year,
+            initial.monthValue - 1,
+            initial.dayOfMonth,
+        )
+        val endOfToday = java.util.Calendar.getInstance().apply {
+            set(maxDate.year, maxDate.monthValue - 1, maxDate.dayOfMonth, 23, 59, 59)
+            set(java.util.Calendar.MILLISECOND, 999)
+        }
+        dp.datePicker.maxDate = endOfToday.timeInMillis
+        dp.show()
+    }
+}

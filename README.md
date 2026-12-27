@@ -1,0 +1,77 @@
+# 나의 주기 (My Cycle) — 토스 스타일 생리 주기 앱
+
+매달 찾아오는 생리 주기를 간단하게 기록하고 다음 생리 예정일·배란일·가임기를 한눈에 확인하는 안드로이드 네이티브 앱입니다. **`com.mycycle.app` · v1.0.0 (versionCode 1) · Kotlin · minSdk 26 / targetSdk 36**
+
+- 웹 소개: <https://jootaanim.github.io/my-cycle/>
+- 개인정보처리방침: <https://jootaanim.github.io/my-cycle/privacy-policy.html>
+- 패키지: `com.mycycle.app`
+
+## 기능
+
+- **오늘 탭**: 헤더(오늘 날짜), 주간 캘린더 스트립(선택 날짜 강조, 생리일·가임기·배란 점, 일/토 색 구분), `생리 시작` / `생리 종료` 버튼, 커스텀 Canvas 원형 도넛 게이지(D-day·예정일·상태 배지), 최근 주기 기록 3칸 카드(+ 기록 추가, 빈 칸은 이전 기록 추가)
+- **달력 탭**: 월간 캘린더 그리드(생리 기록일, 다음 예상 생리일, 가임기, 배란일, 오늘 구분), 이전/다음 달·오늘 이동, 선택 날짜 상태·기록 수정/삭제·추가, 생리 시작/종료
+- **설정 탭**: 평균 주기 길이(20~45일), 평균 생리 기간(2~10일), 실제 평균 주기 자동 반영 스위치, 계산 기준 안내, JSON 백업 내보내기/가져오기, 전체 기록 초기화, 개인정보처리방침 링크, 앱 버전
+- **데이터 저장**: 기기 내부 SharedPreferences + org.json만 사용(외부 서버 전송 없음). release 빌드에는 샘플 기록을 넣지 않아 빈 상태에서 시작합니다.
+- **광고**: 하단 탭바 바로 위 고정 적응형 배너(Google AdMob `play-services-ads:24.9.0`). 로드 전·실패 시 슬롯 `GONE`, 배너 표시 시 본문 스크롤 하단 여백 자동 보정.
+- **디자인**: 토스 스타일 `#F2F4F6` 배경, 22dp 둥근 화이트 카드, 로즈/코랄 포인트(`#E85D75` / `#F04452`), 가임기·배란 민트(`#00B894`), 토요일 블루(`#3182F6`), 다크 모드 대응.
+
+## 주기 계산 기준
+
+- 다음 생리 예정일 = 마지막 생리 시작일 + 평균 주기 길이
+- 배란일 = 다음 생리 예정일 − 14일
+- 가임기 = 배란일 − 5일 ~ 배란일 + 1일
+- 기록이 2개 이상이고 “실제 평균 주기 자동 반영”이 켜져 있으면 연속 시작일 간격(15~60일만 유효)의 평균을 반올림해 주기 길이로 사용
+- 진행 중인 생리는 시작일부터 오늘까지를 생리일로 보고, 종료하면 선택한 날짜를 종료일로 저장
+- 예측은 참고용이며 의료 진단·피임 목적으로 사용하지 않습니다.
+
+## AdMob
+
+| 항목 | 값 |
+| --- | --- |
+| AdMob 계정 | `psdus0331@gmail.com` (게시자 `pub-4656291081553950`) |
+| AdMob 앱 | **나의 주기** (Android, 앱 내부 ID `2978997339`) |
+| 앱 ID (release) | `ca-app-pub-4656291081553950~2978997339` |
+| 배너 광고 단위 | `banner_main` — `ca-app-pub-4656291081553950/1374629444` |
+| 디버그 변형 | Google 공식 테스트 앱 ID `ca-app-pub-3940256099942544~3347511713` / 테스트 배너 `ca-app-pub-3940256099942544/6300978111` |
+
+- 앱 ID는 `app/build.gradle.kts`의 `manifestPlaceholders["admobAppId"]`(debug 블록에서 테스트 ID로 덮어씀), 배너 단위 ID는 `app/src/main/res/values/strings.xml`(release) / `app/src/debug/res/values/strings.xml`(debug)에 분리되어 있습니다.
+- `app-ads.txt`는 `https://jootaanim.github.io/app-ads.txt`에 이미 게시·승인되어 있습니다.
+
+## 빌드
+
+```bash
+. /workspace/tools/env.sh
+export PATH=$ANDROID_HOME/build-tools/36.0.0:$PATH
+
+# 디버그
+./gradlew assembleDebug --no-daemon
+
+# 테스트 (Robolectric API 35 · debug/release 변형)
+./gradlew testDebugUnitTest testReleaseUnitTest --no-daemon
+
+# 릴리스 서명 APK / AAB (서명 키는 저장소 밖에서 주입)
+RELEASE_SIGNING_PROPERTIES=/path/to/keystore.properties ./gradlew assembleRelease bundleRelease --no-daemon
+```
+
+- 업로드 서명 키: `downloads/my-cycle-keystore/my-cycle-upload.jks` (로컬 전용, Git에 커밋 금지 — `.gitignore` 처리). v1+v2+v3 서명 활성화.
+- 산출물: `app/build/outputs/apk/release/app-release.apk`, `app/build/outputs/bundle/release/app-release.aab`
+
+## 저장소 구조
+
+```
+app/
+  src/main/java/com/mycycle/app/
+    MainActivity.kt        탭·상태·다이얼로그·백업·광고(AdMob)
+    TodayScreen.kt         오늘 탭(주간 스트립·게이지 카드·최근 기록)
+    CalendarScreen.kt      달력 탭(월간 그리드·선택 날짜 상세)
+    SettingsScreen.kt      설정 탭(주기 설정·계산 기준·백업·정보)
+    DonutGaugeView.kt      원형 도넛 게이지 커스텀 뷰
+    CycleModels.kt         모델·날짜 표기 도우미
+    CycleCalculator.kt     주기 계산·기록 조작 순수 로직
+    CycleStore.kt          SharedPreferences 저장·JSON 백업 코덱
+    Ui.kt / MyCycleApp.kt  공통 UI 헬퍼·CrashLog
+  src/debug/res/values/strings.xml   디버그용 테스트 배너 단위 ID
+  src/test/java/com/mycycle/app/     CycleCalculatorTest · BackupCodecTest · MainActivityTest(Robolectric)
+docs/                      GitHub Pages (index.html · privacy-policy.html · icon-512.png)
+.github/workflows/android.yml       테스트 + debug/release 빌드 검증 CI
+```

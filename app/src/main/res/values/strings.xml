@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">나의 주기</string>
+    <string name="tab_today">오늘</string>
+    <string name="tab_calendar">달력</string>
+    <string name="tab_settings">설정</string>
+    <string name="privacy_policy_url">https://jootaanim.github.io/my-cycle/privacy-policy.html</string>
+    <string name="app_version_label">v1.0.0</string>
+
+    <!-- 광고: AdMob 배너 광고 단위 banner_main (릴리스 빌드 실제 ID / 디버그는 debug 리소스의 테스트 ID) -->
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/1374629444</string>
+</resources>

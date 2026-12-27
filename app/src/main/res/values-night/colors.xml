@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 다크 모드 -->
+    <color name="ground">#101012</color>
+    <color name="card">#1C1C21</color>
+    <color name="card_stroke">#2A2A31</color>
+    <color name="fill">#26262D</color>
+    <color name="fill_strong">#303038</color>
+    <color name="rose">#F06A82</color>
+    <color name="rose_deep">#FF5C6C</color>
+    <color name="rose_soft">#3A242A</color>
+    <color name="rose_track">#34242A</color>
+    <color name="rose_border">#6E3A45</color>
+    <color name="mint">#2BC9A5</color>
+    <color name="mint_deep">#4FDDBB</color>
+    <color name="mint_soft">#16332C</color>
+    <color name="blue">#4593FC</color>
+    <color name="blue_soft">#1B2A44</color>
+    <color name="text_primary">#F2F4F6</color>
+    <color name="text_secondary">#9AA3AE</color>
+    <color name="text_muted">#7C8694</color>
+    <color name="text_faint">#4A515C</color>
+    <color name="disabled">#555C66</color>
+    <color name="divider">#2C2C33</color>
+    <color name="amber">#F0B35A</color>
+    <color name="amber_soft">#3A2E1E</color>
+    <color name="ripple">#33FFFFFF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="on_rose">#FFFFFF</color>
+    <color name="scrim">#99000000</color>
+</resources>

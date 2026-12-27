@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 라이트 모드 — 토스 스타일 레이아웃 + 로즈/코랄 포인트 -->
+    <color name="ground">#F2F4F6</color>
+    <color name="card">#FFFFFF</color>
+    <color name="card_stroke">#E9ECF0</color>
+    <color name="fill">#EEF1F4</color>
+    <color name="fill_strong">#E5E8EC</color>
+    <color name="rose">#E85D75</color>
+    <color name="rose_deep">#F04452</color>
+    <color name="rose_soft">#FDE9ED</color>
+    <color name="rose_track">#F4DCE1</color>
+    <color name="rose_border">#F2B8C4</color>
+    <color name="mint">#00B894</color>
+    <color name="mint_deep">#009B7E</color>
+    <color name="mint_soft">#E2F7F2</color>
+    <color name="blue">#3182F6</color>
+    <color name="blue_soft">#E8F3FF</color>
+    <color name="text_primary">#191F28</color>
+    <color name="text_secondary">#6B7684</color>
+    <color name="text_muted">#8B95A1</color>
+    <color name="text_faint">#C4CBD3</color>
+    <color name="disabled">#BFC6CE</color>
+    <color name="divider">#E5E8EB</color>
+    <color name="amber">#B86E00</color>
+    <color name="amber_soft">#FFF1DD</color>
+    <color name="ripple">#1A191F28</color>
+    <color name="white">#FFFFFF</color>
+    <color name="on_rose">#FFFFFF</color>
+    <color name="scrim">#66000000</color>
+</resources>

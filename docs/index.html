@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 주기 — 토스처럼 쉽고 깔끔한 생리 주기 기록</title>
+<meta name="description" content="나의 주기: 매달 찾아오는 생리 주기를 간단하게 기록하고 다음 예정일·배란일·가임기를 한눈에 확인하세요. 모든 기록은 기기 내부에만 저장됩니다.">
+<style>
+  :root { --ground:#F2F4F6; --card:#FFFFFF; --text:#191F28; --sub:#6B7684; --muted:#8B95A1; --rose:#E85D75; --rose-deep:#F04452; --rose-soft:#FDE9ED; --mint:#00B894; --mint-soft:#E2F7F2; --blue:#3182F6; --line:#E5E8EB; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; line-height:1.65; word-break:keep-all; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 4px 4px 24px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; }
+  .brand img { width:38px; height:38px; border-radius:12px; }
+  header a { color:var(--sub); text-decoration:none; font-size:14px; font-weight:600; }
+  .hero { background:var(--card); border-radius:28px; padding:40px 32px; text-align:center; box-shadow:0 2px 12px rgba(25,31,40,.04); }
+  .hero img.app { width:112px; height:112px; border-radius:28px; box-shadow:0 8px 24px rgba(232,93,117,.25); }
+  .hero h1 { font-size:38px; margin:18px 0 8px; letter-spacing:-.03em; }
+  .hero p { color:var(--sub); font-size:17px; margin:0 auto; max-width:560px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:20px; }
+  .badge { background:var(--ground); color:#4E5968; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; }
+  .badge.rose { background:var(--rose-soft); color:#D93A50; }
+  .badge.mint { background:var(--mint-soft); color:#007E66; }
+  h2 { font-size:22px; letter-spacing:-.02em; margin:36px 4px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:22px; padding:22px 22px; box-shadow:0 2px 10px rgba(25,31,40,.04); }
+  .card .emoji { font-size:24px; }
+  .card h3 { font-size:17px; margin:10px 0 6px; letter-spacing:-.01em; }
+  .card p { margin:0; color:var(--sub); font-size:14px; }
+  .notice { background:var(--card); border-radius:22px; padding:22px; margin-top:12px; font-size:14px; color:var(--sub); }
+  .notice strong { color:var(--text); }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .links a { display:inline-block; background:var(--rose); color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 18px; border-radius:14px; }
+  .links a.alt { background:var(--card); color:var(--text); border:1px solid var(--line); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:36px; }
+  footer a { color:var(--sub); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="icon-512.png" alt="나의 주기 아이콘"> 나의 주기</div>
+    <a href="privacy-policy.html">개인정보처리방침</a>
+  </header>
+
+  <section class="hero">
+    <img class="app" src="icon-512.png" alt="나의 주기 앱 아이콘">
+    <h1>나의 주기</h1>
+    <p>매달 찾아오는 나의 주기를 가장 간단하게 기록하고, 다음 생리 예정일·배란일·가임기를 한눈에 확인하세요.</p>
+    <div class="badges">
+      <span class="badge rose">토스 스타일의 깔끔한 UI</span>
+      <span class="badge mint">기기 내부에만 저장</span>
+      <span class="badge">무료 · 회원가입 없음</span>
+      <span class="badge">Google Play 출시 준비 중</span>
+    </div>
+    <div class="links" style="justify-content:center">
+      <a href="privacy-policy.html">개인정보처리방침 보기</a>
+    </div>
+  </section>
+
+  <h2>주요 기능</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="emoji">🌸</div>
+      <h3>다음 생리까지 한눈에</h3>
+      <p>원형 게이지로 다음 생리까지 남은 날(D-day)과 예정일, 임신 가능성이 높은 가임기를 보여 줍니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">📅</div>
+      <h3>주간·월간 캘린더</h3>
+      <p>생리일, 다음 예정일, 가임기, 배란일, 오늘을 색과 표시로 구분해 주간 스트립과 월간 달력에서 확인할 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">✏️</div>
+      <h3>간단한 기록</h3>
+      <p>“생리 시작”·“생리 종료” 버튼 한 번으로 기록하고, 최근 주기 기록 카드를 눌러 언제든 수정·삭제할 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">⚙️</div>
+      <h3>나에게 맞는 주기 설정</h3>
+      <p>평균 주기(20~45일)와 생리 기간(2~10일)을 조절하고, 기록이 2개 이상이면 실제 평균 주기를 자동으로 반영할 수 있어요.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">💾</div>
+      <h3>JSON 백업</h3>
+      <p>기록을 JSON 파일로 내보내 기기 간에 옮기거나 되돌릴 수 있어요. 백업 파일은 내가 고른 위치에만 저장됩니다.</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🔒</div>
+      <h3>내 기기에만 저장</h3>
+      <p>생리 기록과 설정은 서버로 전송하지 않고 기기 내부에만 보관합니다. 계정도 로그인도 필요 없어요.</p>
+    </div>
+  </div>
+
+  <h2>알려 두실 점</h2>
+  <div class="notice">
+    <p style="margin:0 0 8px"><strong>예측은 참고용이에요.</strong> 배란일·가임기·다음 생리 예정일은 기록과 설정으로 계산한 값이며, 의료 진단·치료나 피임 목적으로 사용할 수 없습니다.</p>
+    <p style="margin:0 0 8px"><strong>광고 안내.</strong> 앱 하단에는 Google AdMob 배너 광고가 게재되며, 광고 맞춤설정에 광고 ID가 사용될 수 있습니다. 자세한 내용은 <a href="privacy-policy.html">개인정보처리방침</a>에서 확인하세요.</p>
+    <p style="margin:0"><strong>문의.</strong> <a href="mailto:psdus0331@gmail.com">psdus0331@gmail.com</a></p>
+  </div>
+
+  <footer>
+    © 2026 나의 주기 · <a href="privacy-policy.html">개인정보처리방침</a>
+  </footer>
+</div>
+</body>
+</html>
