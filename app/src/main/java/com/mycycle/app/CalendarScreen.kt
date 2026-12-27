@@ -19,13 +19,13 @@ internal fun MainActivity.buildCalendarScreen(): View {
 
     // 헤더
     col.addView(
-        styledText("달력", 24f, col(R.color.text_primary), bold = true).apply {
+        styledText(getString(R.string.tab_calendar), 24f, col(R.color.text_primary), bold = true).apply {
             tag = "calendar_title"
             setPadding(dp(20f), dp(16f), dp(20f), dp(2f))
         }
     )
     col.addView(
-        styledText("생리 기록과 예정일을 한눈에 볼 수 있어요", 13f, col(R.color.text_secondary)).apply {
+        styledText(getString(R.string.cal_subtitle), 13f, col(R.color.text_secondary)).apply {
             setPadding(dp(20f), dp(2f), dp(20f), dp(4f))
         }
     )
@@ -43,7 +43,7 @@ internal fun MainActivity.buildCalendarScreen(): View {
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     val todayBtn = pillButton(
-        text = "오늘",
+        text = getString(R.string.today),
         textColor = col(R.color.text_primary),
         bg = col(R.color.card),
         strokeColor = col(R.color.card_stroke),
@@ -76,11 +76,11 @@ internal fun MainActivity.buildCalendarScreen(): View {
         setOnClickListener { onClick() }
     }
     nav.addView(
-        arrow("‹", "btn_prev_month", "이전 달") { calMonth = calMonth.minusMonths(1); render() },
+        arrow("‹", "btn_prev_month", getString(R.string.prev_month)) { calMonth = calMonth.minusMonths(1); render() },
         LinearLayout.LayoutParams(dp(34f), dp(34f))
     )
     nav.addView(
-        arrow("›", "btn_next_month", "다음 달") { calMonth = calMonth.plusMonths(1); render() },
+        arrow("›", "btn_next_month", getString(R.string.next_month)) { calMonth = calMonth.plusMonths(1); render() },
         LinearLayout.LayoutParams(dp(34f), dp(34f))
     )
     col.addView(nav)
@@ -104,7 +104,7 @@ internal fun MainActivity.buildCalendarScreen(): View {
             else -> col(R.color.text_muted)
         }
         weekdayRow.addView(
-            styledText(KO_DAYS[i], 12f, c, bold = true).apply { gravity = Gravity.CENTER },
+            styledText(weekdayShort(i), 12f, c, bold = true).apply { gravity = Gravity.CENTER },
             LinearLayout.LayoutParams(0, dp(28f), 1f)
         )
     }
@@ -156,11 +156,11 @@ internal fun MainActivity.buildCalendarScreen(): View {
             rightMargin = dp(5f)
         })
     }
-    legendDot(R.color.rose, "생리일")
-    legendDot(R.color.rose_border, "예정일", strokeRes = R.color.rose_border)
-    legendDot(R.color.mint, "가임기")
-    legendDot(R.color.mint_deep, "배란일")
-    legendDot(R.color.rose_deep, "오늘")
+    legendDot(R.color.rose, getString(R.string.legend_period))
+    legendDot(R.color.rose_border, getString(R.string.legend_expected), strokeRes = R.color.rose_border)
+    legendDot(R.color.mint, getString(R.string.legend_fertile))
+    legendDot(R.color.mint_deep, getString(R.string.legend_ovulation))
+    legendDot(R.color.rose_deep, getString(R.string.legend_today))
     col.addView(legend)
 
     // 선택 날짜 상세 카드
@@ -184,13 +184,13 @@ private fun MainActivity.buildCalendarCell(date: LocalDate, today: LocalDate): V
         tag = "cal_day_$date"
         contentDescription = "${date.mdE()}${
             when (type) {
-                DayType.PERIOD -> " 생리일"
-                DayType.PREDICTED_PERIOD -> " 생리 예정일"
-                DayType.OVULATION -> " 배란 예정일"
-                DayType.FERTILE -> " 가임기"
+                DayType.PERIOD -> " " + getString(R.string.day_desc_period)
+                DayType.PREDICTED_PERIOD -> " " + getString(R.string.day_desc_predicted)
+                DayType.OVULATION -> " " + getString(R.string.day_desc_ovulation)
+                DayType.FERTILE -> " " + getString(R.string.day_desc_fertile)
                 DayType.NORMAL -> ""
             }
-        }${if (isToday) " 오늘" else ""}${if (selected) " 선택됨" else ""}"
+        }${if (isToday) " " + getString(R.string.legend_today) else ""}${if (selected) " " + getString(R.string.day_selected) else ""}"
         isClickable = true
         isFocusable = true
         setOnClickListener {
@@ -309,7 +309,14 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
     )
     if (record != null) {
         val dur = record.durationDays(today)
-        val line = "생리 기록: ${record.start.mdE()} ~ ${if (record.end != null) record.end.mdE() else "진행 중"} (${dur}일${if (record.ongoing) "째" else "간"})"
+        val durText = if (record.ongoing) getString(R.string.record_day_count_ongoing, dur)
+        else resources.getQuantityString(R.plurals.record_duration_days, dur, dur)
+        val line = getString(
+            R.string.cal_record_line,
+            record.start.mdE(),
+            if (record.end != null) record.end.mdE() else getString(R.string.record_ongoing),
+            durText,
+        )
         card.addView(
             styledText(line, 13f, col(R.color.rose_deep), bold = true).apply {
                 tag = "cal_record_line"
@@ -324,7 +331,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         setPadding(0, dp(14f), 0, 0)
     }
     val startBtn = pillButton(
-        "생리 시작",
+        getString(R.string.period_start),
         col(if (canStart) R.color.rose_deep else R.color.disabled),
         col(R.color.card),
         col(if (canStart) R.color.rose_border else R.color.card_stroke),
@@ -338,7 +345,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         setOnClickListener { onStartClicked(date) }
     }
     val endBtn = pillButton(
-        "생리 종료",
+        getString(R.string.period_end),
         col(if (canEnd) R.color.rose_deep else R.color.disabled),
         col(R.color.card),
         col(if (canEnd) R.color.rose_border else R.color.card_stroke),
@@ -361,7 +368,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
             setPadding(0, dp(10f), 0, 0)
         }
         val editBtn = pillButton(
-            "기록 수정",
+            getString(R.string.cal_btn_edit),
             col(R.color.text_primary),
             col(R.color.fill),
             tag = "cal_btn_edit",
@@ -370,7 +377,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
             sizeSp = 14f,
         ).apply { setOnClickListener { showRecordDialog(record = record) } }
         val deleteBtn = pillButton(
-            "기록 삭제",
+            getString(R.string.cal_btn_delete),
             col(R.color.rose_deep),
             col(R.color.fill),
             tag = "cal_btn_delete",
@@ -383,7 +390,7 @@ private fun MainActivity.buildCalendarDetailCard(today: LocalDate): View {
         card.addView(editRow)
     } else {
         val addBtn = pillButton(
-            "이 날짜로 기록 추가",
+            getString(R.string.cal_btn_add),
             col(R.color.text_primary),
             col(R.color.fill),
             tag = "cal_btn_add",

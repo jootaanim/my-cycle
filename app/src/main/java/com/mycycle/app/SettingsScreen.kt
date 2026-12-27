@@ -15,13 +15,13 @@ internal fun MainActivity.buildSettingsScreen(): View {
     }
 
     col.addView(
-        styledText("설정", 24f, col(R.color.text_primary), bold = true).apply {
+        styledText(getString(R.string.tab_settings), 24f, col(R.color.text_primary), bold = true).apply {
             tag = "settings_title"
             setPadding(dp(20f), dp(16f), dp(20f), dp(2f))
         }
     )
     col.addView(
-        styledText("주기 계산 기준과 백업을 관리해요", 13f, col(R.color.text_secondary)).apply {
+        styledText(getString(R.string.settings_subtitle), 13f, col(R.color.text_secondary)).apply {
             setPadding(dp(20f), dp(2f), dp(20f), dp(4f))
         }
     )
@@ -77,7 +77,7 @@ private fun MainActivity.dividerView(): View = View(this).apply {
 }
 
 private fun MainActivity.buildCycleSettingsCard(): View {
-    val card = sectionCard("주기 설정", "settings_cycle_card")
+    val card = sectionCard(getString(R.string.settings_cycle_title), "settings_cycle_card")
     val settings = data.settings
     val autoAvg = CycleCalculator.autoAverageCycle(data.records)
     val autoApplied = settings.autoAverage && autoAvg != null
@@ -85,10 +85,10 @@ private fun MainActivity.buildCycleSettingsCard(): View {
     // 평균 주기 길이 스테퍼
     card.addView(
         buildStepperRow(
-            title = "평균 주기 길이",
-            subtitle = if (autoApplied) "실제 기록 평균 ${autoAvg}일 적용 중" else "20일 ~ 45일",
+            title = getString(R.string.avg_cycle_length),
+            subtitle = if (autoApplied) getString(R.string.auto_avg_applied, autoAvg ?: 0) else getString(R.string.cycle_range),
             subtitleHighlight = autoApplied,
-            value = "${settings.cycleLength}일",
+            value = daysValue(settings.cycleLength),
             minusTag = "cycle_minus",
             valueTag = "cycle_value",
             plusTag = "cycle_plus",
@@ -101,10 +101,10 @@ private fun MainActivity.buildCycleSettingsCard(): View {
     card.addView(dividerView())
     card.addView(
         buildStepperRow(
-            title = "평균 생리 기간",
-            subtitle = "2일 ~ 10일",
+            title = getString(R.string.avg_period_length),
+            subtitle = getString(R.string.period_range),
             subtitleHighlight = false,
-            value = "${settings.periodLength}일",
+            value = daysValue(settings.periodLength),
             minusTag = "period_minus",
             valueTag = "period_value",
             plusTag = "period_plus",
@@ -122,11 +122,11 @@ private fun MainActivity.buildCycleSettingsCard(): View {
         gravity = Gravity.CENTER_VERTICAL
     }
     val labelCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    labelCol.addView(styledText("실제 평균 주기 자동 반영", 15f, col(R.color.text_primary), bold = true))
+    labelCol.addView(styledText(getString(R.string.auto_avg_title), 15f, col(R.color.text_primary), bold = true))
     val autoSub = when {
-        autoApplied -> "최근 기록 기준 자동 계산 ${autoAvg}일 적용 중"
-        data.records.size >= 2 -> "기록 간격을 계산할 수 없어 설정값을 사용해요"
-        else -> "기록이 2개 이상이면 실제 시작 간격으로 자동 계산"
+        autoApplied -> getString(R.string.auto_avg_on, autoAvg ?: 0)
+        data.records.size >= 2 -> getString(R.string.auto_avg_uncomputable)
+        else -> getString(R.string.auto_avg_off_hint)
     }
     labelCol.addView(
         styledText(autoSub, 12f, col(if (autoApplied) R.color.rose_deep else R.color.text_muted), medium = autoApplied).apply {
@@ -137,7 +137,7 @@ private fun MainActivity.buildCycleSettingsCard(): View {
     val sw = SwitchCompat(this).apply {
         isChecked = settings.autoAverage
         tag = "auto_avg_switch"
-        contentDescription = "실제 평균 주기 자동 반영"
+        contentDescription = getString(R.string.auto_avg_title)
         buttonTintList = ColorStateList.valueOf(col(R.color.rose))
         thumbTintList = ColorStateList.valueOf(col(R.color.white))
         trackTintList = ColorStateList.valueOf(col(if (settings.autoAverage) R.color.rose else R.color.fill_strong))
@@ -185,7 +185,7 @@ private fun MainActivity.buildStepperRow(
         includeFontPadding = false
         background = circleDrawable(col(R.color.fill))
         this.tag = tag
-        contentDescription = if (text == "−") "줄이기" else "늘리기"
+        contentDescription = getString(if (text == "−") R.string.step_decrease else R.string.step_increase)
         isEnabled = enabled
         isClickable = enabled
         setOnClickListener { if (enabled) onClick() }
@@ -203,12 +203,12 @@ private fun MainActivity.buildStepperRow(
 }
 
 private fun MainActivity.buildGuideCard(): View {
-    val card = sectionCard("계산 기준 안내", "settings_guide_card")
+    val card = sectionCard(getString(R.string.guide_title), "settings_guide_card")
     val items = listOf(
-        "다음 생리 예정일 = 마지막 생리 시작일 + 평균 주기 길이",
-        "배란일 = 다음 생리 예정일 − 14일",
-        "가임기 = 배란일 − 5일 ~ 배란일 + 1일",
-        "기록이 2개 이상이면 실제 평균 주기를 자동 반영할 수 있어요 (설정에서 켜기·끄기)",
+        getString(R.string.guide_1),
+        getString(R.string.guide_2),
+        getString(R.string.guide_3),
+        getString(R.string.guide_4),
     )
     for (t in items) {
         val row = LinearLayout(this).apply {
@@ -226,7 +226,7 @@ private fun MainActivity.buildGuideCard(): View {
         card.addView(row)
     }
     val note = styledText(
-        "예측은 참고용이에요. 스트레스·수면·질환 등에 따라 달라질 수 있으며, 의료 진단이나 피임 목적으로 사용하지 마세요.",
+        getString(R.string.guide_note),
         12f, col(R.color.text_muted)
     ).apply { setLineSpacing(0f, 1.35f) }
     card.addView(note, matchWrap().apply {
@@ -240,7 +240,7 @@ private fun MainActivity.buildGuideCard(): View {
 }
 
 private fun MainActivity.buildBackupCard(): View {
-    val card = sectionCard("백업 및 초기화", "settings_backup_card")
+    val card = sectionCard(getString(R.string.backup_title), "settings_backup_card")
 
     fun actionRow(title: String, subtitle: String, tag: String, titleColorRes: Int, showArrow: Boolean, onClick: () -> Unit): View {
         val row = LinearLayout(this).apply {
@@ -266,8 +266,8 @@ private fun MainActivity.buildBackupCard(): View {
 
     card.addView(
         actionRow(
-            "JSON 백업 내보내기",
-            "기록을 파일로 저장해 다른 기기로 옮길 수 있어요",
+            getString(R.string.backup_export_title),
+            getString(R.string.backup_export_sub),
             "btn_export",
             R.color.text_primary,
             true,
@@ -276,8 +276,8 @@ private fun MainActivity.buildBackupCard(): View {
     card.addView(dividerView())
     card.addView(
         actionRow(
-            "JSON 백업 가져오기",
-            "저장해 둔 백업 파일로 기록을 되돌려요",
+            getString(R.string.backup_import_title),
+            getString(R.string.backup_import_sub),
             "btn_import",
             R.color.text_primary,
             true,
@@ -286,8 +286,8 @@ private fun MainActivity.buildBackupCard(): View {
     card.addView(dividerView())
     card.addView(
         actionRow(
-            "전체 기록 초기화",
-            "기기 안의 모든 생리 기록과 설정을 삭제해요",
+            getString(R.string.reset_all_title),
+            getString(R.string.reset_all_sub),
             "btn_reset",
             R.color.rose_deep,
             false,
@@ -297,7 +297,7 @@ private fun MainActivity.buildBackupCard(): View {
 }
 
 private fun MainActivity.buildInfoCard(): View {
-    val card = sectionCard("정보", "settings_info_card")
+    val card = sectionCard(getString(R.string.info_title), "settings_info_card")
 
     val privacy = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -309,7 +309,7 @@ private fun MainActivity.buildInfoCard(): View {
         setOnClickListener { openPrivacyPolicy() }
     }
     privacy.addView(
-        styledText("개인정보처리방침", 15f, col(R.color.text_primary), bold = true),
+        styledText(getString(R.string.privacy_policy), 15f, col(R.color.text_primary), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     privacy.addView(styledText("›", 20f, col(R.color.text_faint), bold = true))
@@ -322,11 +322,11 @@ private fun MainActivity.buildInfoCard(): View {
         setPadding(0, dp(4f), 0, dp(4f))
     }
     versionRow.addView(
-        styledText("앱 버전", 15f, col(R.color.text_primary), bold = true),
+        styledText(getString(R.string.app_version), 15f, col(R.color.text_primary), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     versionRow.addView(
-        styledText("v1.0.0", 14f, col(R.color.text_secondary), medium = true).apply { tag = "app_version" }
+        styledText("v" + BuildConfig.VERSION_NAME, 14f, col(R.color.text_secondary), medium = true).apply { tag = "app_version" }
     )
     card.addView(versionRow)
 
@@ -336,13 +336,13 @@ private fun MainActivity.buildInfoCard(): View {
         setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
     }
     notice.addView(
-        styledText("모든 주기 기록은 기기 내부에만 저장되며 외부 서버로 전송되지 않습니다.", 13f, col(R.color.text_primary), bold = true).apply {
+        styledText(getString(R.string.local_only_notice), 13f, col(R.color.text_primary), bold = true).apply {
             setLineSpacing(0f, 1.35f)
             tag = "local_only_notice"
         }
     )
     notice.addView(
-        styledText("하단 광고는 Google AdMob이 게재하며, 광고 맞춤설정에 광고 ID가 사용될 수 있습니다.", 12f, col(R.color.text_muted)).apply {
+        styledText(getString(R.string.admob_notice), 12f, col(R.color.text_muted)).apply {
             setLineSpacing(0f, 1.35f)
             setPadding(0, dp(6f), 0, 0)
             tag = "admob_notice"
@@ -378,7 +378,7 @@ private fun MainActivity.buildPillReminderCard(): View {
         gravity = Gravity.CENTER_VERTICAL
     }
     head.addView(
-        styledText("복약 알림", 16f, col(R.color.text_primary), bold = true),
+        styledText(getString(R.string.pill_reminder_title), 16f, col(R.color.text_primary), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     val mainSwitch = pillSwitch("pill_switch", pill.enabled) { setPillEnabled(it) }
@@ -388,8 +388,8 @@ private fun MainActivity.buildPillReminderCard(): View {
     card.addView(head)
     card.addView(
         styledText(
-            if (pill.enabled) "매일 ${PillCalculator.timeText(pill)}에 약 먹을 시간을 알려드려요"
-            else "켜면 매일 정한 시각에 약 먹을 시간을 알려드려요",
+            if (pill.enabled) getString(R.string.pill_status_on, PillCalculator.timeText(pill))
+            else getString(R.string.pill_status_off),
             12f,
             col(if (pill.enabled) R.color.rose_deep else R.color.text_muted),
             medium = pill.enabled,
@@ -442,7 +442,7 @@ private fun MainActivity.buildPillReminderCard(): View {
     // 알림 시각
     card.addView(
         settingRow(
-            title = "알림 시각",
+            title = getString(R.string.pill_time_label),
             value = PillCalculator.timeText(pill),
             valueTag = "pill_time_value",
             rowTag = "pill_time_row",
@@ -454,8 +454,8 @@ private fun MainActivity.buildPillReminderCard(): View {
     // 알림 제목·문구
     card.addView(
         settingRow(
-            title = "알림 제목",
-            value = pill.title,
+            title = getString(R.string.dialog_title_pill_title),
+            value = PillCalculator.displayTitle(pill),
             valueTag = "pill_title_value",
             rowTag = "pill_title_row",
         ) { showPillTitleEditDialog() }
@@ -463,8 +463,8 @@ private fun MainActivity.buildPillReminderCard(): View {
     card.addView(dividerView())
     card.addView(
         settingRow(
-            title = "알림 문구",
-            value = pill.body,
+            title = getString(R.string.dialog_title_pill_body),
+            value = PillCalculator.displayBody(pill),
             valueTag = "pill_body_value",
             rowTag = "pill_body_row",
         ) { showPillBodyEditDialog() }
@@ -477,10 +477,10 @@ private fun MainActivity.buildPillReminderCard(): View {
         gravity = Gravity.CENTER_VERTICAL
     }
     val privacyTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    privacyTexts.addView(styledText("잠금화면·알림에 단순 문구 표시", 15f, col(R.color.text_primary), bold = true))
+    privacyTexts.addView(styledText(getString(R.string.pill_privacy_title), 15f, col(R.color.text_primary), bold = true))
     privacyTexts.addView(
         styledText(
-            "켜면 알림에 '${PillSettings.PRIVACY_TITLE}'만 표시돼요",
+            getString(R.string.pill_privacy_sub, PillSettings.privacyTitle()),
             12f,
             col(R.color.text_muted),
         ).apply { setPadding(0, dp(4f), 0, 0) }
@@ -501,7 +501,7 @@ private fun MainActivity.buildPillReminderCard(): View {
         setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
         tag = "pill_preview_box"
     }
-    preview.addView(styledText("알림 미리보기", 11f, col(R.color.text_muted), bold = true))
+    preview.addView(styledText(getString(R.string.pill_preview_label), 11f, col(R.color.text_muted), bold = true))
     preview.addView(
         styledText(PillCalculator.effectiveTitle(pill), 14f, col(R.color.text_primary), bold = true).apply {
             setPadding(0, dp(6f), 0, 0)
@@ -523,9 +523,9 @@ private fun MainActivity.buildPillReminderCard(): View {
         gravity = Gravity.CENTER_VERTICAL
     }
     val packTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    packTexts.addView(styledText("복용·휴약 주기 표시", 15f, col(R.color.text_primary), bold = true))
+    packTexts.addView(styledText(getString(R.string.pill_pack_title), 15f, col(R.color.text_primary), bold = true))
     packTexts.addView(
-        styledText("복용 N일·휴약 M일을 오늘 탭에 표시", 12f, col(R.color.text_muted)).apply {
+        styledText(getString(R.string.pill_pack_sub), 12f, col(R.color.text_muted)).apply {
             setPadding(0, dp(4f), 0, 0)
         }
     )
@@ -542,7 +542,7 @@ private fun MainActivity.buildPillReminderCard(): View {
         val pack = PillCalculator.packStatus(today, pill)
         card.addView(
             styledText(
-                if (pack != null) "오늘: ${pack.label}" else "오늘부터 복용 1일차로 시작해요",
+                if (pack != null) getString(R.string.pill_pack_today, pack.label) else getString(R.string.pill_pack_start_hint),
                 13f,
                 col(if (pack == null || pack.isPillDay) R.color.mint_deep else R.color.amber),
                 bold = true,
@@ -554,10 +554,10 @@ private fun MainActivity.buildPillReminderCard(): View {
         card.addView(dividerView())
         card.addView(
             buildStepperRow(
-                title = "복용 일수",
-                subtitle = "1일 ~ 90일",
+                title = getString(R.string.pill_days_title),
+                subtitle = getString(R.string.pill_days_range),
                 subtitleHighlight = false,
-                value = "${pill.pillDays}일",
+                value = daysValue(pill.pillDays),
                 minusTag = "pill_days_minus",
                 valueTag = "pill_days_value",
                 plusTag = "pill_days_plus",
@@ -570,10 +570,10 @@ private fun MainActivity.buildPillReminderCard(): View {
         card.addView(dividerView())
         card.addView(
             buildStepperRow(
-                title = "휴약 일수",
-                subtitle = "0일 ~ 30일",
+                title = getString(R.string.rest_days_title),
+                subtitle = getString(R.string.rest_days_range),
                 subtitleHighlight = false,
-                value = "${pill.restDays}일",
+                value = daysValue(pill.restDays),
                 minusTag = "rest_days_minus",
                 valueTag = "rest_days_value",
                 plusTag = "rest_days_plus",
@@ -587,7 +587,7 @@ private fun MainActivity.buildPillReminderCard(): View {
 
     // 안내 문구(계산 기준 안내 카드의 참고용 문구와 같은 톤)
     val disclaimer = styledText(
-        "복약 알림은 시각 안내용이에요. 정확한 복용 방법·변경은 의사나 약사와 상담하세요.",
+        getString(R.string.pill_disclaimer),
         12f, col(R.color.text_muted)
     ).apply {
         setLineSpacing(0f, 1.35f)

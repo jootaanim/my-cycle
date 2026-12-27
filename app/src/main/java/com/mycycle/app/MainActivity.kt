@@ -74,14 +74,16 @@ class MainActivity : AppCompatActivity() {
     ) { granted ->
         if (granted) {
             if (data.pill.enabled) PillReminderScheduler.schedule(this, data.pill)
-            toast("복약 알림 권한을 허용했어요")
+            toast(getString(R.string.toast_perm_granted))
         } else {
-            toast("알림 권한이 없으면 복약 알림이 표시되지 않아요. 기기 설정에서 알림을 허용해 주세요")
+            toast(getString(R.string.toast_perm_denied))
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 이 Activity 의 언어 리소스(기기 언어/앱별 언어 설정)를 순수 로직 쪽에도 연결한다.
+        AppLocale.attach(resources)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         store = CycleStore(this)
         data = store.load()
@@ -200,10 +202,13 @@ class MainActivity : AppCompatActivity() {
             saveData(data.copy(records = CycleCalculator.startPeriod(data.records, date, today)))
             selectedDate = date
             calSelectedDate = date
-            toast("생리를 시작했어요")
+            toast(getString(R.string.toast_period_started))
             render()
         } else {
-            toast(if (date.isAfter(today)) "오늘 이후 날짜에는 기록할 수 없어요" else "이 날짜에는 생리를 시작할 수 없어요")
+            toast(
+                if (date.isAfter(today)) getString(R.string.toast_future_date)
+                else getString(R.string.toast_cant_start_here)
+            )
         }
     }
 
@@ -213,10 +218,10 @@ class MainActivity : AppCompatActivity() {
             saveData(data.copy(records = CycleCalculator.endPeriod(data.records, date, today)))
             selectedDate = date
             calSelectedDate = date
-            toast("생리를 종료했어요")
+            toast(getString(R.string.toast_period_ended))
             render()
         } else {
-            toast("진행 중인 생리가 없거나 선택할 수 없는 날짜예요")
+            toast(getString(R.string.toast_cant_end))
         }
     }
 
@@ -243,20 +248,20 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(22f), dp(8f), dp(22f), dp(4f))
         }
 
-        box.addView(styledText("시작일", 13f, col(R.color.text_secondary), bold = true).apply {
+        box.addView(styledText(getString(R.string.label_start_date), 13f, col(R.color.text_secondary), bold = true).apply {
             setPadding(dp(2f), dp(6f), 0, dp(6f))
         })
-        val startLabel = dateRowButton(startDate.fullKo() + "  ▾").apply { tag = "dialog_start_date" }
+        val startLabel = dateRowButton(startDate.fullDate() + "  ▾").apply { tag = "dialog_start_date" }
         box.addView(startLabel, matchWrap().apply { bottomMargin = dp(12f) })
 
-        box.addView(styledText("종료일", 13f, col(R.color.text_secondary), bold = true).apply {
+        box.addView(styledText(getString(R.string.label_end_date), 13f, col(R.color.text_secondary), bold = true).apply {
             setPadding(dp(2f), 0, 0, dp(6f))
         })
         val endLabel = dateRowButton("").apply { tag = "dialog_end_date" }
         box.addView(endLabel, matchWrap().apply { bottomMargin = dp(8f) })
 
         val ongoingCheck = CheckBox(this).apply {
-            text = "아직 생리가 끝나지 않았어요 (진행 중)"
+            text = getString(R.string.checkbox_ongoing)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(col(R.color.text_secondary))
             buttonTintList = android.content.res.ColorStateList.valueOf(col(R.color.rose))
@@ -265,20 +270,20 @@ class MainActivity : AppCompatActivity() {
         }
         box.addView(ongoingCheck, matchWrap().apply { bottomMargin = dp(4f) })
 
-        box.addView(styledText("시작일은 오늘까지, 종료일은 시작일 이후·오늘까지 고를 수 있어요.", 12f, col(R.color.text_muted)).apply {
+        box.addView(styledText(getString(R.string.dialog_date_hint), 12f, col(R.color.text_muted)).apply {
             setPadding(dp(2f), dp(2f), 0, dp(6f))
             setLineSpacing(0f, 1.25f)
         })
 
         fun refreshLabels() {
-            startLabel.text = startDate.fullKo() + "  ▾"
+            startLabel.text = startDate.fullDate() + "  ▾"
             if (ongoing) {
-                endLabel.text = "진행 중 (종료일 없음)"
+                endLabel.text = getString(R.string.ongoing_no_end)
                 endLabel.alpha = 0.45f
                 endLabel.isEnabled = false
             } else {
                 val e = endDate ?: startDate
-                endLabel.text = e.fullKo() + "  ▾"
+                endLabel.text = e.fullDate() + "  ▾"
                 endLabel.alpha = 1f
                 endLabel.isEnabled = true
             }
@@ -318,11 +323,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val builder = MaterialAlertDialogBuilder(this)
-            .setTitle(if (record == null) "기록 추가" else "기록 수정")
+            .setTitle(getString(if (record == null) R.string.dialog_title_add_record else R.string.dialog_title_edit_record))
             .setView(box)
-            .setPositiveButton("저장", null)
-            .setNegativeButton("취소", null)
-        if (record != null) builder.setNeutralButton("삭제", null)
+            .setPositiveButton(getString(R.string.btn_save), null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+        if (record != null) builder.setNeutralButton(getString(R.string.btn_delete), null)
 
         val dialog = builder.create()
         dialog.setOnShowListener {
@@ -337,9 +342,9 @@ class MainActivity : AppCompatActivity() {
                     saveData(data.copy(records = result.records))
                     dialog.dismiss()
                     render()
-                    toast(if (record == null) "기록을 추가했어요" else "기록을 수정했어요")
+                    toast(getString(if (record == null) R.string.toast_record_added else R.string.toast_record_updated))
                 } else {
-                    toast(result.error ?: "기록을 저장하지 못했어요")
+                    toast(result.error ?: getString(R.string.err_record_save_failed))
                 }
             }
             if (record != null) {
@@ -398,14 +403,14 @@ class MainActivity : AppCompatActivity() {
 
     internal fun confirmDeleteRecord(record: PeriodRecord) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("기록 삭제")
-            .setMessage("${record.start.mdE()}에 시작한 생리 기록을 삭제할까요?")
-            .setPositiveButton("삭제") { _, _ ->
+            .setTitle(getString(R.string.dialog_title_delete_record))
+            .setMessage(getString(R.string.dialog_delete_record_msg, record.start.mdE()))
+            .setPositiveButton(getString(R.string.btn_delete)) { _, _ ->
                 saveData(data.copy(records = CycleCalculator.deleteRecord(data.records, record.id)))
                 render()
-                toast("기록을 삭제했어요")
+                toast(getString(R.string.toast_record_deleted))
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
             .show()
     }
 
@@ -435,13 +440,13 @@ class MainActivity : AppCompatActivity() {
                 try {
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } catch (_: Throwable) {
-                    toast("기기 설정에서 알림 권한을 허용하면 복약 알림이 표시돼요")
+                    toast(getString(R.string.toast_perm_hint_settings))
                 }
             }
-            toast("매일 ${PillCalculator.timeText(newPill)}에 복약 알림을 보내드려요")
+            toast(getString(R.string.toast_pill_on, PillCalculator.timeText(newPill)))
         } else {
             PillReminderScheduler.cancel(this)
-            toast("복약 알림을 껐어요")
+            toast(getString(R.string.toast_pill_off))
         }
         render()
     }
@@ -450,7 +455,7 @@ class MainActivity : AppCompatActivity() {
         val h = hour.coerceIn(0, 23)
         val m = minute.coerceIn(0, 59)
         updatePill(data.pill.copy(hour = h, minute = m), reschedule = true)
-        toast("복약 알림 시각을 ${PillCalculator.formatTime(h, m)}으로 바꿨어요")
+        toast(getString(R.string.toast_pill_time_changed, PillCalculator.formatTime(h, m)))
     }
 
     internal fun setPillTitle(text: String) {
@@ -504,7 +509,7 @@ class MainActivity : AppCompatActivity() {
         }
         saveData(data.copy(pillTakenDates = next.toSet()))
         render()
-        toast(if (taken) "복용 완료로 표시했어요" else "복용 체크를 해제했어요")
+        toast(getString(if (taken) R.string.toast_pill_taken else R.string.toast_pill_untaken))
     }
 
     internal fun showPillTimePicker() {
@@ -519,18 +524,18 @@ class MainActivity : AppCompatActivity() {
 
     internal fun showPillTitleEditDialog() {
         editPillText(
-            dialogTitle = "알림 제목",
-            initial = data.pill.title,
-            hint = PillSettings.DEFAULT_TITLE,
+            dialogTitle = getString(R.string.dialog_title_pill_title),
+            initial = PillCalculator.displayTitle(data.pill),
+            hint = PillSettings.defaultTitle(),
             maxLen = PillSettings.MAX_TITLE_LEN,
         ) { setPillTitle(it) }
     }
 
     internal fun showPillBodyEditDialog() {
         editPillText(
-            dialogTitle = "알림 문구",
-            initial = data.pill.body,
-            hint = PillSettings.DEFAULT_BODY,
+            dialogTitle = getString(R.string.dialog_title_pill_body),
+            initial = PillCalculator.displayBody(data.pill),
+            hint = PillSettings.defaultBody(),
             maxLen = PillSettings.MAX_BODY_LEN,
         ) { setPillBody(it) }
     }
@@ -561,18 +566,18 @@ class MainActivity : AppCompatActivity() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(dialogTitle)
             .setView(box)
-            .setPositiveButton("저장", null)
-            .setNegativeButton("취소", null)
+            .setPositiveButton(getString(R.string.btn_save), null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val text = input.text.toString().trim()
                 if (text.isEmpty()) {
-                    toast("내용을 입력해 주세요")
+                    toast(getString(R.string.toast_enter_content))
                 } else {
                     dialog.dismiss()
                     onSave(text.take(maxLen))
-                    toast("알림 ${dialogTitle}을(를) 바꿨어요")
+                    toast(getString(R.string.toast_pill_changed, dialogTitle))
                 }
             }
         }
@@ -605,9 +610,9 @@ class MainActivity : AppCompatActivity() {
 
     internal fun confirmResetAll() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("전체 기록 초기화")
-            .setMessage("기기 안의 모든 생리 기록과 설정이 삭제돼요. 되돌릴 수 없어요.")
-            .setPositiveButton("초기화") { _, _ ->
+            .setTitle(getString(R.string.dialog_title_reset_all))
+            .setMessage(getString(R.string.dialog_reset_all_msg))
+            .setPositiveButton(getString(R.string.btn_reset)) { _, _ ->
                 store.clear()
                 PillReminderScheduler.cancel(this)
                 data = CycleData()
@@ -616,9 +621,9 @@ class MainActivity : AppCompatActivity() {
                 calSelectedDate = t
                 calMonth = YearMonth.from(t)
                 render()
-                toast("모든 기록을 초기화했어요")
+                toast(getString(R.string.toast_reset_done))
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
             .show()
     }
 
@@ -629,7 +634,7 @@ class MainActivity : AppCompatActivity() {
         try {
             exportLauncher.launch(name)
         } catch (_: Throwable) {
-            toast("저장할 위치를 열 수 없어요")
+            toast(getString(R.string.toast_cant_open_save_location))
         }
     }
 
@@ -637,7 +642,7 @@ class MainActivity : AppCompatActivity() {
         try {
             importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
         } catch (_: Throwable) {
-            toast("가져올 파일을 열 수 없어요")
+            toast(getString(R.string.toast_cant_open_import))
         }
     }
 
@@ -648,9 +653,9 @@ class MainActivity : AppCompatActivity() {
                 out.write(json.toByteArray(Charsets.UTF_8))
                 out.flush()
             } ?: throw IllegalStateException("no stream")
-            toast("백업 파일을 저장했어요")
+            toast(getString(R.string.toast_backup_saved))
         } catch (_: Throwable) {
-            toast("백업 파일을 저장하지 못했어요")
+            toast(getString(R.string.toast_backup_save_failed))
         }
     }
 
@@ -658,29 +663,29 @@ class MainActivity : AppCompatActivity() {
         try {
             val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             if (text.isNullOrBlank()) {
-                toast("파일을 읽을 수 없어요")
+                toast(getString(R.string.toast_cant_read_file))
                 return
             }
             val result = BackupCodec.decode(text)
             if (result.data == null) {
-                toast(result.error ?: "백업 파일을 읽지 못했어요")
+                toast(result.error ?: getString(R.string.toast_cant_read_backup))
                 return
             }
             val incoming = result.data
             MaterialAlertDialogBuilder(this)
-                .setTitle("백업 가져오기")
-                .setMessage("지금 기록 ${data.records.size}개를 백업 파일의 기록 ${incoming.records.size}개와 설정으로 바꿀까요?")
-                .setPositiveButton("가져오기") { _, _ ->
+                .setTitle(getString(R.string.dialog_title_import_backup))
+                .setMessage(getString(R.string.dialog_import_msg, data.records.size, incoming.records.size))
+                .setPositiveButton(getString(R.string.btn_import)) { _, _ ->
                     saveData(incoming)
                     PillReminderScheduler.schedule(this, incoming.pill)
                     calMonth = YearMonth.from(calSelectedDate)
                     render()
-                    toast("백업을 가져왔어요")
+                    toast(getString(R.string.toast_backup_imported))
                 }
-                .setNegativeButton("취소", null)
+                .setNegativeButton(getString(R.string.btn_cancel), null)
                 .show()
         } catch (_: Throwable) {
-            toast("백업 파일을 읽지 못했어요")
+            toast(getString(R.string.toast_cant_read_backup))
         }
     }
 
@@ -702,7 +707,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, uri))
             } catch (_: Throwable) {
-                toast("브라우저를 열 수 없어요")
+                toast(getString(R.string.toast_cant_open_browser))
             }
         }
     }
@@ -857,14 +862,14 @@ class MainActivity : AppCompatActivity() {
             val log = CrashLog.take(this) ?: return
             val summary = log.lineSequence().take(16).joinToString("\n").take(1200)
             MaterialAlertDialogBuilder(this)
-                .setTitle("지난 실행 오류 기록")
-                .setMessage("앱이 지난번에 예기치 않게 종료됐어요.\n아래 내용을 복사해 보내 주시면 원인을 빨리 찾을 수 있어요.\n\n$summary")
-                .setPositiveButton("오류 기록 복사") { _, _ ->
+                .setTitle(getString(R.string.crash_title))
+                .setMessage(getString(R.string.crash_message, summary))
+                .setPositiveButton(getString(R.string.crash_copy)) { _, _ ->
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("오류 기록", log))
-                    toast("오류 기록을 복사했어요")
+                    cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.crash_clip_label), log))
+                    toast(getString(R.string.toast_crash_copied))
                 }
-                .setNegativeButton("닫기", null)
+                .setNegativeButton(getString(R.string.btn_close), null)
                 .show()
         } catch (_: Throwable) {
             // 안전망 자체가 앱 시작을 막지 않게 한다.

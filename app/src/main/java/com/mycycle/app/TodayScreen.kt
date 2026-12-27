@@ -32,7 +32,7 @@ internal fun MainActivity.buildTodayScreen(): View {
         setPadding(dp(20f), dp(16f), dp(20f), dp(4f))
     }
     header.addView(
-        styledText("초간단생리달력", 24f, col(R.color.text_primary), bold = true).apply { tag = "today_title" },
+        styledText(getString(R.string.app_name), 24f, col(R.color.text_primary), bold = true).apply { tag = "today_title" },
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     header.addView(
@@ -51,7 +51,7 @@ internal fun MainActivity.buildTodayScreen(): View {
         setPadding(dp(16f), dp(8f), dp(16f), 0)
     }
     val startBtn = pillButton(
-        text = "생리 시작",
+        text = getString(R.string.period_start),
         textColor = col(if (canStart) R.color.rose_deep else R.color.disabled),
         bg = col(R.color.card),
         strokeColor = col(if (canStart) R.color.rose_border else R.color.card_stroke),
@@ -65,7 +65,7 @@ internal fun MainActivity.buildTodayScreen(): View {
         setOnClickListener { onStartClicked(selectedDate) }
     }
     val endBtn = pillButton(
-        text = "생리 종료",
+        text = getString(R.string.period_end),
         textColor = col(if (canEnd) R.color.rose_deep else R.color.disabled),
         bg = col(R.color.card),
         strokeColor = col(if (canEnd) R.color.rose_border else R.color.card_stroke),
@@ -84,9 +84,9 @@ internal fun MainActivity.buildTodayScreen(): View {
 
     // ── 선택된 날짜 라벨 ──
     val selectedLabel = if (selectedDate == today) {
-        "선택된 날짜: 오늘 (${today.mdE()})"
+        getString(R.string.selected_date_today, today.mdE())
     } else {
-        "선택된 날짜: ${selectedDate.mdE()}"
+        getString(R.string.selected_date_only, selectedDate.mdE())
     }
     col.addView(
         styledText(selectedLabel, 13f, col(R.color.rose), medium = true).apply {
@@ -136,7 +136,7 @@ private fun MainActivity.buildWeekStrip(today: LocalDate): View {
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     val todayBtn = pillButton(
-        text = "오늘",
+        text = getString(R.string.today),
         textColor = col(R.color.text_primary),
         bg = col(R.color.card),
         strokeColor = col(R.color.card_stroke),
@@ -170,11 +170,11 @@ private fun MainActivity.buildWeekStrip(today: LocalDate): View {
         }
 
     top.addView(
-        arrow("‹", "btn_prev_week", "이전 주") { selectedDate = selectedDate.minusDays(7); render() },
+        arrow("‹", "btn_prev_week", getString(R.string.prev_week)) { selectedDate = selectedDate.minusDays(7); render() },
         LinearLayout.LayoutParams(dp(34f), dp(34f))
     )
     top.addView(
-        arrow("›", "btn_next_week", "다음 주") { selectedDate = selectedDate.plusDays(7); render() },
+        arrow("›", "btn_next_week", getString(R.string.next_week)) { selectedDate = selectedDate.plusDays(7); render() },
         LinearLayout.LayoutParams(dp(34f), dp(34f))
     )
     strip.addView(top)
@@ -204,13 +204,13 @@ private fun MainActivity.buildWeekStrip(today: LocalDate): View {
             isClickable = true
             isFocusable = true
             tag = "week_day_$date"
-            contentDescription = "${date.mdE()}${if (selected) " 선택됨" else ""}"
+            contentDescription = "${date.mdE()}${if (selected) " " + getString(R.string.day_selected) else ""}"
             setOnClickListener {
                 selectedDate = date
                 render()
             }
         }
-        tile.addView(styledText(KO_DAYS[i], 12f, dayColor, bold = true).apply {
+        tile.addView(styledText(weekdayShort(i), 12f, dayColor, bold = true).apply {
             gravity = Gravity.CENTER
             if (selected) alpha = 0.92f
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -268,14 +268,14 @@ private fun MainActivity.buildGaugeCard(today: LocalDate): View {
     }
     if (prediction == null) {
         center.addView(
-            styledText("첫 생리 시작일을\n기록해 주세요", 17f, col(R.color.text_primary), bold = true).apply {
+            styledText(getString(R.string.gauge_empty_title), 17f, col(R.color.text_primary), bold = true).apply {
                 gravity = Gravity.CENTER
                 setLineSpacing(0f, 1.25f)
                 tag = "gauge_empty"
             }
         )
         center.addView(
-            styledText("생리 시작 버튼을 누르면\n다음 예정일을 알려드려요", 13f, col(R.color.text_secondary)).apply {
+            styledText(getString(R.string.gauge_empty_subtitle), 13f, col(R.color.text_secondary)).apply {
                 gravity = Gravity.CENTER
                 setLineSpacing(0f, 1.3f)
             },
@@ -285,7 +285,7 @@ private fun MainActivity.buildGaugeCard(today: LocalDate): View {
         )
     } else {
         val status = CycleCalculator.status(today, today, data.records, data.settings)
-        center.addView(styledText("다음 생리까지", 14f, col(R.color.text_secondary), medium = true))
+        center.addView(styledText(getString(R.string.until_next_period), 14f, col(R.color.text_secondary), medium = true))
         center.addView(
             styledText(ddayText(prediction.daysUntilNext), 42f, col(R.color.text_primary), bold = true).apply {
                 letterSpacing = -0.04f
@@ -296,7 +296,7 @@ private fun MainActivity.buildGaugeCard(today: LocalDate): View {
             }
         )
         center.addView(
-            styledText("예정일 ${prediction.nextPeriodStart.mdE()}", 14f, col(R.color.text_secondary), medium = true).apply {
+            styledText(getString(R.string.predicted_date, prediction.nextPeriodStart.mdE()), 14f, col(R.color.text_secondary), medium = true).apply {
                 tag = "gauge_predicted_date"
             },
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -342,18 +342,18 @@ private fun MainActivity.buildGaugeCard(today: LocalDate): View {
             rightMargin = dp(7f)
         })
     }
-    legendItem(R.color.rose, "생리일")
-    legendItem(R.color.mint, "가임기·배란")
-    legendItem(R.color.rose_deep, "오늘")
+    legendItem(R.color.rose, getString(R.string.legend_period))
+    legendItem(R.color.mint, getString(R.string.legend_fertile_ovulation))
+    legendItem(R.color.rose_deep, getString(R.string.legend_today))
     card.addView(legend)
     return card
 }
 
-internal fun MainActivity.badgeColors(status: DayStatus): Pair<Int, Int> = when (status.badge) {
-    "임신 가능성 높음", "배란 예정일" -> R.color.mint_soft to R.color.mint_deep
-    "생리 중", "생리 예정일", "생리일" -> R.color.rose_soft to R.color.rose_deep
-    "예정일 지남" -> R.color.amber_soft to R.color.amber
-    else -> R.color.fill to R.color.text_secondary
+internal fun MainActivity.badgeColors(status: DayStatus): Pair<Int, Int> = when (status.tone) {
+    BadgeTone.MINT -> R.color.mint_soft to R.color.mint_deep
+    BadgeTone.ROSE -> R.color.rose_soft to R.color.rose_deep
+    BadgeTone.AMBER -> R.color.amber_soft to R.color.amber
+    BadgeTone.NEUTRAL -> R.color.fill to R.color.text_secondary
 }
 
 private fun MainActivity.buildRecentRecordsHeader(): View {
@@ -363,11 +363,11 @@ private fun MainActivity.buildRecentRecordsHeader(): View {
         setPadding(dp(20f), dp(22f), dp(20f), dp(10f))
     }
     row.addView(
-        styledText("최근 주기 기록", 18f, col(R.color.text_primary), bold = true),
+        styledText(getString(R.string.recent_records), 18f, col(R.color.text_primary), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     val addBtn = pillButton(
-        text = "+ 기록 추가",
+        text = getString(R.string.add_record),
         textColor = col(R.color.rose_deep),
         bg = col(R.color.card),
         strokeColor = col(R.color.rose_border),
@@ -409,7 +409,7 @@ private fun MainActivity.buildRecordCard(rec: PeriodRecord, older: PeriodRecord?
         isClickable = true
         isFocusable = true
         tag = "record_card_$index"
-        contentDescription = "${rec.start.monthValue}월 생리 기록 수정"
+        contentDescription = getString(R.string.record_edit_desc, rec.start.monthShort())
         setOnClickListener { showRecordDialog(record = rec) }
     }
 
@@ -418,17 +418,20 @@ private fun MainActivity.buildRecordCard(rec: PeriodRecord, older: PeriodRecord?
         gravity = Gravity.CENTER_VERTICAL
     }
     top.addView(
-        styledText("${rec.start.monthValue}월", 14f, col(R.color.rose), bold = true),
+        styledText(rec.start.monthShort(), 14f, col(R.color.rose), bold = true),
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     top.addView(
-        styledText(if (rec.ongoing) "진행 중" else "기간", 11f, col(if (rec.ongoing) R.color.rose_deep else R.color.text_muted), medium = true)
+        styledText(getString(if (rec.ongoing) R.string.record_ongoing else R.string.record_length_label), 11f, col(if (rec.ongoing) R.color.rose_deep else R.color.text_muted), medium = true)
     )
     card.addView(top)
 
     val days = rec.durationDays(today)
     card.addView(
-        styledText(if (rec.ongoing) "${days}일째" else "${days}일간", 20f, col(R.color.text_primary), bold = true).apply {
+        styledText(
+            if (rec.ongoing) getString(R.string.record_day_count_ongoing, days)
+            else resources.getQuantityString(R.plurals.record_duration_days, days, days),
+            20f, col(R.color.text_primary), bold = true).apply {
             tag = "record_duration_$index"
         },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -448,8 +451,8 @@ private fun MainActivity.buildRecordCard(rec: PeriodRecord, older: PeriodRecord?
     bar.addView(View(this), LinearLayout.LayoutParams(0, dp(6f), 1f - ratio))
     card.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6f)).apply { topMargin = dp(8f) })
 
-    val gapText = if (older == null) "이전 기록 없음"
-    else "${ChronoUnit.DAYS.between(older.start, rec.start)}일 주기"
+    val gapText = if (older == null) getString(R.string.record_no_previous)
+    else getString(R.string.record_cycle_days, ChronoUnit.DAYS.between(older.start, rec.start).toInt())
     card.addView(
         styledText(gapText, 11f, col(R.color.text_muted), medium = true).apply { tag = "record_gap_$index" },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -475,15 +478,15 @@ private fun MainActivity.buildEmptyRecordCard(index: Int, noRecordsAtAll: Boolea
         isClickable = true
         isFocusable = true
         tag = "empty_record_$index"
-        contentDescription = "생리 기록 추가"
+        contentDescription = getString(R.string.record_add_desc)
         setOnClickListener { addPreviousRecordPrefill(index) }
     }
     card.addView(
         styledText("+", 22f, col(R.color.text_muted), bold = true).apply { gravity = Gravity.CENTER }
     )
     val label = if (noRecordsAtAll) {
-        if (index == 0) "첫 기록\n추가" else "기록\n추가"
-    } else "이전 기록\n추가"
+        getString(if (index == 0) R.string.first_record_add else R.string.record_add_short)
+    } else getString(R.string.previous_record_add)
     card.addView(
         styledText(label, 12f, col(R.color.text_muted), medium = true).apply {
             gravity = Gravity.CENTER
@@ -517,13 +520,13 @@ private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
     }
-    titleRow.addView(styledText("오늘의 약", 15f, col(R.color.text_primary), bold = true))
+    titleRow.addView(styledText(getString(R.string.today_pill_title), 15f, col(R.color.text_primary), bold = true))
     titleRow.addView(
-        styledText("매일 ${PillCalculator.timeText(pill)}", 11f, col(R.color.rose_deep), bold = true).apply {
+        styledText(getString(R.string.pill_every_day, PillCalculator.timeText(pill)), 11f, col(R.color.rose_deep), bold = true).apply {
             background = rounded(col(R.color.rose_soft), 10f)
             setPadding(dp(8f), dp(4f), dp(8f), dp(4f))
             tag = "pill_today_time"
-            contentDescription = "복약 알림 시각 매일 ${PillCalculator.timeText(pill)}"
+            contentDescription = getString(R.string.pill_today_time_desc, PillCalculator.timeText(pill))
         },
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             leftMargin = dp(8f)
@@ -546,7 +549,7 @@ private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
     }
     left.addView(
         styledText(
-            if (taken) "오늘 복용을 완료했어요" else "오늘 복용했으면 여기서 체크하세요",
+            if (taken) getString(R.string.pill_taken_done_msg) else getString(R.string.pill_taken_hint),
             12f,
             col(R.color.text_muted),
         ).apply {
@@ -556,7 +559,7 @@ private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
     card.addView(left)
 
     val btn = pillButton(
-        text = if (taken) "✓ 복용 완료" else "복용 완료 체크",
+        text = getString(if (taken) R.string.pill_taken_done_btn else R.string.pill_taken_btn),
         textColor = col(if (taken) R.color.mint_deep else R.color.rose_deep),
         bg = col(if (taken) R.color.mint_soft else R.color.card),
         strokeColor = if (taken) 0 else col(R.color.rose_border),
@@ -565,7 +568,7 @@ private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
         radiusDp = 21f,
         sizeSp = 13f,
     ).apply {
-        contentDescription = if (taken) "복용 완료 해제" else "오늘 복용 완료로 표시"
+        contentDescription = getString(if (taken) R.string.pill_taken_clear_desc else R.string.pill_taken_set_desc)
         setOnClickListener { togglePillTaken(today) }
     }
     card.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)).apply {

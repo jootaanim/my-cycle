@@ -21,8 +21,6 @@ import androidx.core.content.ContextCompat
  */
 object PillReminderScheduler {
     const val CHANNEL_ID = "pill_reminder"
-    const val CHANNEL_NAME = "복약 알림"
-    const val CHANNEL_DESCRIPTION = "매일 약 먹을 시간에 보내는 복약 알림"
     const val NOTIFICATION_ID = 4101
     const val REQUEST_CODE = 4101
     const val CONTENT_REQUEST_CODE = 4102
@@ -33,9 +31,13 @@ object PillReminderScheduler {
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = CHANNEL_DESCRIPTION
+        // 채널 이름·설명은 기기 언어를 따르므로 매번 현재 언어 값으로 만들거나 갱신한다.
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.pill_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = context.getString(R.string.pill_channel_desc)
             enableVibration(true)
             setShowBadge(true)
         }

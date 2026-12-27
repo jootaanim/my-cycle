@@ -29,7 +29,7 @@ import org.robolectric.shadows.ShadowDialog
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "ko")
 class MainActivityTest {
 
     private val today = LocalDate.of(2026, 12, 27)
@@ -172,7 +172,7 @@ class MainActivityTest {
         clickTag(act, "tab_settings")
         assertNotNull(findTag(act.window.decorView, "settings_screen"))
         assertTrue(allTexts(act).contains("평균 주기 길이"))
-        assertEquals("v1.0.0", textOf(act, "app_version"))
+        assertEquals("v1.0.1", textOf(act, "app_version"))
         assertTrue(textOf(act, "local_only_notice").contains("기기 내부에만 저장"))
         assertTrue(textOf(act, "admob_notice").contains("AdMob"))
 
@@ -475,7 +475,7 @@ class MainActivityTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "night")
+    @Config(sdk = [35], qualifiers = "ko-night")
     fun nightMode_launchAndActions_noCrash() {
         seed(listOf(rec("a", "2026-12-18", "2026-12-23")))
         val act = launch()
@@ -483,7 +483,7 @@ class MainActivityTest {
         clickTag(act, "tab_calendar")
         assertEquals("2026년 12월", textOf(act, "cal_month_title"))
         clickTag(act, "tab_settings")
-        assertEquals("v1.0.0", textOf(act, "app_version"))
+        assertEquals("v1.0.1", textOf(act, "app_version"))
         clickTag(act, "tab_today")
         clickTag(act, "btn_start")
         assertEquals("생리 중", textOf(act, "gauge_badge"))

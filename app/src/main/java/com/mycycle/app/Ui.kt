@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 
 val Int.dpValue: Int get() = this
@@ -18,6 +19,14 @@ val Int.dpValue: Int get() = this
 fun Context.dp(v: Float): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
 fun Context.col(res: Int): Int = ContextCompat.getColor(this, res)
+
+/** 문자열 리소스 읽기 도우미 */
+fun Context.str(@StringRes id: Int, vararg args: Any): String =
+    if (args.isEmpty()) getString(id) else getString(id, *args)
+
+/** "N일" 값(언어별 단·복수형 반영) */
+fun Context.daysValue(days: Int): String =
+    resources.getQuantityString(R.plurals.days_value, days, days)
 
 fun Context.isNight(): Boolean =
     (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES

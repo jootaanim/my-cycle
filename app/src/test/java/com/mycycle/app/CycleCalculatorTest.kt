@@ -6,8 +6,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 
+/** 순수 계산 로직 검증 — 기기 언어 리소스(한국어)를 읽도록 Robolectric ko 환경에서 실행한다. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ko")
 class CycleCalculatorTest {
 
     private val today = LocalDate.of(2026, 12, 27)

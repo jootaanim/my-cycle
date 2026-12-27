@@ -88,24 +88,24 @@ object BackupCodec {
     }
 
     fun decode(text: String): BackupDecodeResult {
-        if (text.isBlank()) return BackupDecodeResult(null, "백업 파일이 비어 있어요")
+        if (text.isBlank()) return BackupDecodeResult(null, AppLocale.get(R.string.err_backup_empty))
         val root: JSONObject = try {
             JSONObject(text)
         } catch (_: Throwable) {
-            return BackupDecodeResult(null, "JSON 형식이 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_json_invalid))
         }
         val app = root.optString("app", APP_TAG)
-        if (app != APP_TAG) return BackupDecodeResult(null, "초간단생리달력 백업 파일이 아니에요")
+        if (app != APP_TAG) return BackupDecodeResult(null, AppLocale.get(R.string.err_not_backup))
 
         val settingsJson = root.optJSONObject("settings")
         val cycleLength = settingsJson?.optInt("cycleLength", 28) ?: 28
         val periodLength = settingsJson?.optInt("periodLength", 5) ?: 5
         val autoAverage = settingsJson?.optBoolean("autoAverage", true) ?: true
         if (cycleLength !in CycleSettings.MIN_CYCLE..CycleSettings.MAX_CYCLE) {
-            return BackupDecodeResult(null, "평균 주기 길이(20~45일)가 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_cycle_range))
         }
         if (periodLength !in CycleSettings.MIN_PERIOD..CycleSettings.MAX_PERIOD) {
-            return BackupDecodeResult(null, "평균 생리 기간(2~10일)이 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_period_range))
         }
         val settings = CycleSettings(cycleLength, periodLength, autoAverage)
 
@@ -113,15 +113,15 @@ object BackupCodec {
         val records = ArrayList<PeriodRecord>()
         val ids = HashSet<String>()
         for (i in 0 until arr.length()) {
-            val o = arr.optJSONObject(i) ?: return BackupDecodeResult(null, "기록 형식이 올바르지 않아요")
+            val o = arr.optJSONObject(i) ?: return BackupDecodeResult(null, AppLocale.get(R.string.err_record_format))
             val startStr = o.optString("start", "")
-            val start = parseDate(startStr) ?: return BackupDecodeResult(null, "날짜 형식이 올바르지 않아요: $startStr")
+            val start = parseDate(startStr) ?: return BackupDecodeResult(null, AppLocale.get(R.string.err_date_format, startStr))
             val endRaw = if (o.isNull("end")) null else o.optString("end", "").takeIf { it.isNotBlank() }
-            val end = endRaw?.let { parseDate(it) ?: return BackupDecodeResult(null, "날짜 형식이 올바르지 않아요: $it") }
+            val end = endRaw?.let { parseDate(it) ?: return BackupDecodeResult(null, AppLocale.get(R.string.err_date_format, it)) }
             if (end != null) {
-                if (end.isBefore(start)) return BackupDecodeResult(null, "종료일이 시작일보다 빨라요")
+                if (end.isBefore(start)) return BackupDecodeResult(null, AppLocale.get(R.string.err_backup_end_before_start))
                 if (ChronoUnit.DAYS.between(start, end) + 1 > 20) {
-                    return BackupDecodeResult(null, "생리 기간이 20일을 넘는 기록이 있어요")
+                    return BackupDecodeResult(null, AppLocale.get(R.string.err_backup_period_over_20))
                 }
             }
             var id = o.optString("id", "").ifBlank { "p${start.toEpochDay()}" }
@@ -135,18 +135,18 @@ object BackupCodec {
         val sorted = records.sortedBy { it.start }
         // 겹치는 기록 검증(진행 중 기록은 시작일 구간만 본다)
         val ongoing = sorted.filter { it.ongoing }
-        if (ongoing.size > 1) return BackupDecodeResult(null, "진행 중인 생리 기록이 2개 이상이에요")
+        if (ongoing.size > 1) return BackupDecodeResult(null, AppLocale.get(R.string.err_ongoing_multiple))
         for (i in 1 until sorted.size) {
             val prev = sorted[i - 1]
             val prevEnd = prev.end ?: prev.start
             if (!sorted[i].start.isAfter(prevEnd)) {
-                return BackupDecodeResult(null, "겹치는 생리 기록이 있어요")
+                return BackupDecodeResult(null, AppLocale.get(R.string.err_overlap_records))
             }
         }
         // 진행 중인 기록 뒤에 다른 기록이 이어지면(진행 중 기간과 겹침) 거부
         for (o in ongoing) {
             if (sorted.any { it.id != o.id && it.start.isAfter(o.start) }) {
-                return BackupDecodeResult(null, "겹치는 생리 기록이 있어요")
+                return BackupDecodeResult(null, AppLocale.get(R.string.err_overlap_records))
             }
         }
 
@@ -156,10 +156,9 @@ object BackupCodec {
             enabled = pillJson?.optBoolean("enabled", false) ?: false,
             hour = pillJson?.optInt("hour", 21) ?: 21,
             minute = pillJson?.optInt("minute", 0) ?: 0,
-            title = (pillJson?.optString("title", PillSettings.DEFAULT_TITLE) ?: PillSettings.DEFAULT_TITLE)
-                .trim().ifBlank { PillSettings.DEFAULT_TITLE }.take(PillSettings.MAX_TITLE_LEN),
-            body = (pillJson?.optString("body", PillSettings.DEFAULT_BODY) ?: PillSettings.DEFAULT_BODY)
-                .trim().ifBlank { PillSettings.DEFAULT_BODY }.take(PillSettings.MAX_BODY_LEN),
+            // 빈 문자열은 "기본 문구 사용"을 뜻한다 — 기본 문구는 기기 언어에 맞춰 표시 시점에 채운다.
+            title = (pillJson?.optString("title", "") ?: "").trim().take(PillSettings.MAX_TITLE_LEN),
+            body = (pillJson?.optString("body", "") ?: "").trim().take(PillSettings.MAX_BODY_LEN),
             privacyMode = pillJson?.optBoolean("privacyMode", false) ?: false,
             packEnabled = pillJson?.optBoolean("packEnabled", false) ?: false,
             pillDays = pillJson?.optInt("pillDays", 21) ?: 21,
@@ -167,17 +166,17 @@ object BackupCodec {
             packStartDate = null,
         )
         if (pill.hour !in 0..23 || pill.minute !in 0..59) {
-            return BackupDecodeResult(null, "복약 알림 시각이 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_pill_time))
         }
         if (pill.pillDays !in PillSettings.MIN_PILL_DAYS..PillSettings.MAX_PILL_DAYS) {
-            return BackupDecodeResult(null, "복용 일수(1~90일)가 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_pill_days))
         }
         if (pill.restDays !in PillSettings.MIN_REST_DAYS..PillSettings.MAX_REST_DAYS) {
-            return BackupDecodeResult(null, "휴약 일수(0~30일)가 올바르지 않아요")
+            return BackupDecodeResult(null, AppLocale.get(R.string.err_rest_days))
         }
         val packStartRaw = if (pillJson == null || pillJson.isNull("packStartDate")) null
             else pillJson.optString("packStartDate", "").takeIf { it.isNotBlank() }
-        val packStart = packStartRaw?.let { parseDate(it) ?: return BackupDecodeResult(null, "날짜 형식이 올바르지 않아요: $it") }
+        val packStart = packStartRaw?.let { parseDate(it) ?: return BackupDecodeResult(null, AppLocale.get(R.string.err_date_format, it)) }
         val finalPill = pill.copy(packStartDate = packStart)
 
         val takenArr = root.optJSONArray("pillTakenDates") ?: JSONArray()

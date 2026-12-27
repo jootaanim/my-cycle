@@ -4,11 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.TimeZone
 
+/** 복약 알림 계산 로직 검증 — 기기 언어 리소스(한국어)를 읽도록 Robolectric ko 환경에서 실행한다. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "ko")
 class PillCalculatorTest {
 
     private val kst = TimeZone.getTimeZone("Asia/Seoul")

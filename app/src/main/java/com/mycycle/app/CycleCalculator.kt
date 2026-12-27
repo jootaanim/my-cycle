@@ -90,7 +90,12 @@ object CycleCalculator {
         settings: CycleSettings,
     ): DayStatus {
         if (records.isEmpty()) {
-            return DayStatus(DayType.NORMAL, "기록 없음", "생리 시작일을 기록하면 다음 예정일을 알려드려요")
+            return DayStatus(
+                DayType.NORMAL,
+                AppLocale.get(R.string.badge_no_record),
+                AppLocale.get(R.string.status_no_record_detail),
+                BadgeTone.NEUTRAL,
+            )
         }
         val type = dayType(date, today, records, settings)
         val p = predict(records, settings, today)!!
@@ -100,23 +105,57 @@ object CycleCalculator {
             DayType.PERIOD -> {
                 val dayNo = record?.dayIndexOf(date) ?: 1
                 // 진행 중인 생리 기록이 오늘을 포함할 때만 '생리 중', 종료된 기록(오늘이 마지막 날 포함)은 '생리일'
-                val badge = if (isToday && record?.ongoing == true) "생리 중" else "생리일"
-                DayStatus(type, badge, "생리 기록일 · ${dayNo}일차")
+                val badge = if (isToday && record?.ongoing == true) {
+                    AppLocale.get(R.string.badge_period_ongoing)
+                } else {
+                    AppLocale.get(R.string.badge_period_day)
+                }
+                DayStatus(type, badge, AppLocale.get(R.string.status_period_detail, dayNo), BadgeTone.ROSE)
             }
             DayType.PREDICTED_PERIOD -> {
                 val dayNo = ChronoUnit.DAYS.between(p.nextPeriodStart, date).toInt() + 1
-                DayStatus(type, "생리 예정일", "다음 생리 예정일 · ${dayNo}일차")
+                DayStatus(
+                    type,
+                    AppLocale.get(R.string.badge_predicted_period),
+                    AppLocale.get(R.string.status_predicted_detail, dayNo),
+                    BadgeTone.ROSE,
+                )
             }
-            DayType.OVULATION -> DayStatus(type, "배란 예정일", "가임기 · 배란 예정일")
-            DayType.FERTILE -> DayStatus(type, "임신 가능성 높음", "가임기 (배란일 ${p.ovulation.mdE()})")
+            DayType.OVULATION -> DayStatus(
+                type,
+                AppLocale.get(R.string.badge_ovulation),
+                AppLocale.get(R.string.status_ovulation_detail),
+                BadgeTone.MINT,
+            )
+            DayType.FERTILE -> DayStatus(
+                type,
+                AppLocale.get(R.string.badge_fertile),
+                AppLocale.get(R.string.status_fertile_detail, p.ovulation.mdE()),
+                BadgeTone.MINT,
+            )
             DayType.NORMAL -> {
                 if (isToday && today.isAfter(p.predictedPeriodEnd)) {
-                    val late = ChronoUnit.DAYS.between(p.predictedPeriodEnd, today)
-                    DayStatus(type, "예정일 지남", "예정일이 ${late}일 지났어요")
+                    val late = ChronoUnit.DAYS.between(p.predictedPeriodEnd, today).toInt()
+                    DayStatus(
+                        type,
+                        AppLocale.get(R.string.badge_overdue),
+                        AppLocale.quantity(R.plurals.overdue_days, late, late),
+                        BadgeTone.AMBER,
+                    )
                 } else if (isToday) {
-                    DayStatus(type, "보통", "다음 생리까지 ${ddayText(p.daysUntilNext)}")
+                    DayStatus(
+                        type,
+                        AppLocale.get(R.string.badge_normal),
+                        AppLocale.get(R.string.status_normal_until, ddayText(p.daysUntilNext)),
+                        BadgeTone.NEUTRAL,
+                    )
                 } else {
-                    DayStatus(type, "보통", "가임기 아님")
+                    DayStatus(
+                        type,
+                        AppLocale.get(R.string.badge_normal),
+                        AppLocale.get(R.string.status_normal_not_fertile),
+                        BadgeTone.NEUTRAL,
+                    )
                 }
             }
         }
@@ -164,23 +203,23 @@ object CycleCalculator {
         today: LocalDate,
         editingId: String? = null,
     ): RecordOpResult {
-        if (start.isAfter(today)) return RecordOpResult(records, "시작일은 오늘까지만 선택할 수 있어요")
+        if (start.isAfter(today)) return RecordOpResult(records, AppLocale.get(R.string.err_start_future))
         if (end != null) {
-            if (end.isBefore(start)) return RecordOpResult(records, "종료일은 시작일과 같거나 그 이후여야 해요")
-            if (end.isAfter(today)) return RecordOpResult(records, "종료일은 오늘까지만 선택할 수 있어요")
+            if (end.isBefore(start)) return RecordOpResult(records, AppLocale.get(R.string.err_end_before_start))
+            if (end.isAfter(today)) return RecordOpResult(records, AppLocale.get(R.string.err_end_future))
             val days = ChronoUnit.DAYS.between(start, end) + 1
-            if (days > 20) return RecordOpResult(records, "생리 기간은 20일 이하로 입력해 주세요")
+            if (days > 20) return RecordOpResult(records, AppLocale.get(R.string.err_period_too_long))
         }
         val others = records.filter { it.id != editingId }
         if (end == null && others.any { it.ongoing && !it.start.isAfter(today) }) {
-            return RecordOpResult(records, "진행 중인 생리가 이미 있어요. 먼저 종료해 주세요")
+            return RecordOpResult(records, AppLocale.get(R.string.err_ongoing_exists))
         }
         val newStart = start
         val newEnd = end ?: maxOf(start, today)
         for (o in others) {
             val oEnd = o.coveredEnd(today)
             val overlaps = !newEnd.isBefore(o.start) && !oEnd.isBefore(newStart)
-            if (overlaps) return RecordOpResult(records, "다른 생리 기록과 겹쳐요")
+            if (overlaps) return RecordOpResult(records, AppLocale.get(R.string.err_overlap))
         }
         val id = editingId ?: newId(records, start)
         val updated = others + PeriodRecord(id, start, end)

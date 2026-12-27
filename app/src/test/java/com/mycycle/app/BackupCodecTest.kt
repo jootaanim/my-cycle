@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 /** org.json 구현이 있는 Robolectric 환경에서 백업 직렬화/검증을 테스트한다. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "ko")
 class BackupCodecTest {
 
     @Test

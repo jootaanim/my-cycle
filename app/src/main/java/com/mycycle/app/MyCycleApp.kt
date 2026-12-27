@@ -2,6 +2,7 @@ package com.mycycle.app
 
 import android.app.Application
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Process
 import java.io.File
 import java.io.PrintWriter
@@ -54,6 +55,13 @@ object CrashLog {
 class MyCycleApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppLocale.attach(resources)
         CrashLog.install(this)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // 앱별 언어·기기 언어가 바뀌면 새 리소스로 다시 연결한다.
+        AppLocale.attach(resources)
     }
 }
