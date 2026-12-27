@@ -50,15 +50,13 @@ class MainActivity : AppCompatActivity() {
     internal var calMonth: YearMonth = YearMonth.from(Clock.today())
     internal var calSelectedDate: LocalDate = Clock.today()
 
-    internal lateinit var root: FrameLayout
+    internal lateinit var root: LinearLayout
     internal lateinit var pageHost: FrameLayout
-    internal lateinit var bottomArea: LinearLayout
     internal lateinit var bannerSlot: FrameLayout
     internal lateinit var bannerAdContainer: FrameLayout
     internal lateinit var tabBar: LinearLayout
     internal var pageScroll: ScrollView? = null
     internal var bannerAdView: AdView? = null
-    internal var adExtraBottomPx: Int = 0
     internal val tabViews = ArrayList<TextView>()
 
     // 백업 파일 내보내기/가져오기 (기기 문서 선택기 — 인터넷 없이 로컬 파일로만 이동)
@@ -109,12 +107,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(buildRoot())
+        // 엣지투엣지: 상태바·내비게이션바 영역은 루트의 세로 패딩으로 비워 두고 본문·배너·탭바는
+        // 그 안쪽에만 놓는다(루트 배경색이 시스템 바 뒤까지 그대로 칠해진다).
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            pageHost.setPadding(0, bars.top, 0, 0)
-            bottomArea.setPadding(0, 0, 0, bars.bottom)
+            root.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -171,8 +170,8 @@ class MainActivity : AppCompatActivity() {
             clipToPadding = false
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
             tag = "page_scroll"
-            // 떠 있는 하단 탭바(+배너)에 가리지 않도록 하단 여백. 배너가 뜨면 그 높이만큼 더해진다.
-            setPadding(0, 0, 0, dp(108f) + adExtraBottomPx)
+            // 본문 영역은 배너·탭바 위에서 끝나므로 겹침 보정이 필요 없다. 마지막 카드 아래 여백만 둔다.
+            setPadding(0, 0, 0, dp(16f))
         }
         val content: View = when (tab) {
             TAB_TODAY -> buildTodayScreen()
@@ -723,13 +722,13 @@ class MainActivity : AppCompatActivity() {
                 )
                 adListener = object : AdListener() {
                     override fun onAdLoaded() {
+                        // 배너 슬롯은 본문 아래 전용 줄을 차지한다 — 본문을 가리지 않고 그만큼 본문이 줄어든다.
                         bannerSlot.visibility = View.VISIBLE
-                        bannerSlot.post { applyAdBottomInset(bannerSlot.height) }
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        // 로드 실패·광고 없음 상태에서는 슬롯을 접어(높이 0) 빈 공간을 남기지 않는다.
                         bannerSlot.visibility = View.GONE
-                        applyAdBottomInset(0)
                     }
                 }
             }
@@ -752,17 +751,6 @@ class MainActivity : AppCompatActivity() {
         Build.FINGERPRINT.contains("robolectric", ignoreCase = true) ||
             Build.MODEL.contains("robolectric", ignoreCase = true)
 
-    /**
-     * 배너가 보이는 동안 그 높이만큼 본문 스크롤의 하단 여백을 늘려, 마지막 내용이 배너·탭바에
-     * 가리지 않게 한다. 배너가 숨겨지면(로드 실패) 늘린 만큼 정확히 되돌린다.
-     */
-    internal fun applyAdBottomInset(extraPx: Int) {
-        val delta = extraPx - adExtraBottomPx
-        if (delta == 0) return
-        adExtraBottomPx = extraPx
-        pageScroll?.setPadding(pageScroll!!.paddingLeft, pageScroll!!.paddingTop, pageScroll!!.paddingRight, pageScroll!!.paddingBottom + delta)
-    }
-
     override fun onResume() {
         super.onResume()
         bannerAdView?.resume()
@@ -782,43 +770,43 @@ class MainActivity : AppCompatActivity() {
     // ───────────────────────── 기본 레이아웃 ─────────────────────────
 
     private fun buildRoot(): View {
-        root = FrameLayout(this).apply { setBackgroundColor(col(R.color.ground)) }
-
-        pageHost = FrameLayout(this)
-        root.addView(pageHost, FrameLayout.LayoutParams(MATCH, MATCH))
-
-        // 하단 고정 영역: [배너 광고 슬롯] + [떠 있는 하단 탭]. 배너는 탭바 바로 위에 놓인다.
-        // 로드 전·실패 시 슬롯을 GONE으로 둬 빈 공간이 생기지 않게 한다.
-        bottomArea = LinearLayout(this).apply {
+        // 세로 3단 구조 — [본문(weight 1)] / [배너 슬롯] / [하단 탭바]
+        // 예전에는 FrameLayout 위에 하단 영역을 overlay(gravity BOTTOM)로 얹어서 배너·탭바가
+        // 본문을 가릴 수 있었다. 이제는 각자 전용 줄을 차지하므로 어떤 배너 상태에서도 본문을 가리지 않는다.
+        root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(col(R.color.ground))
+            tag = "root_column"
         }
-        root.addView(
-            bottomArea,
-            FrameLayout.LayoutParams(MATCH, WRAP).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
-        )
 
+        // 1) 본문 — 남는 높이 전부. 배너가 뜨면 그 높이만큼 줄어든다.
+        pageHost = FrameLayout(this).apply { tag = "page_host" }
+        root.addView(pageHost, LinearLayout.LayoutParams(MATCH, 0).apply { weight = 1f })
+
+        // 2) AdMob 적응형 배너 슬롯 — 로드 전·실패 시 GONE(높이 0). 위쪽에 얇은 1dp 구분선.
         bannerSlot = FrameLayout(this).apply {
             visibility = View.GONE
             setBackgroundColor(col(R.color.card))
             tag = "banner_slot"
         }
-        bottomArea.addView(bannerSlot, LinearLayout.LayoutParams(MATCH, WRAP))
+        root.addView(bannerSlot, LinearLayout.LayoutParams(MATCH, WRAP))
 
         val topLine = View(this).apply {
             setBackgroundColor(col(R.color.divider))
-            layoutParams = FrameLayout.LayoutParams(MATCH, dp(1f))
+            tag = "banner_top_line"
         }
-        bannerSlot.addView(topLine)
+        bannerSlot.addView(topLine, FrameLayout.LayoutParams(MATCH, dp(1f)).apply { gravity = Gravity.TOP })
 
         bannerAdContainer = FrameLayout(this).apply {
             setPadding(0, dp(4f), 0, dp(2f))
+            tag = "banner_ad_container"
         }
         bannerSlot.addView(
             bannerAdContainer,
             FrameLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(1f) }
         )
 
+        // 3) 하단 탭 내비게이션 — 본문·배너 아래 전용 줄. 시스템 내비게이션 바 여백은 루트 패딩이 처리한다.
         tabBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -828,10 +816,9 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(6f), 0, dp(6f), 0)
             tag = "tab_bar"
         }
-        bottomArea.addView(
+        root.addView(
             tabBar,
             LinearLayout.LayoutParams(MATCH, dp(60f)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
                 setMargins(dp(16f), dp(6f), dp(16f), dp(12f))
             }
         )

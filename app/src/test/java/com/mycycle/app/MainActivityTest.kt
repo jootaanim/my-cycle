@@ -2,9 +2,11 @@ package com.mycycle.app
 
 import android.content.Context
 import android.content.DialogInterface
+import android.graphics.Rect
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -111,6 +113,29 @@ class MainActivityTest {
     }
 
     private fun store(act: MainActivity): CycleStore = CycleStore(act.applicationContext)
+
+    /** child 의 위치·크기를 root 기준 좌표로 돌려준다(마진 포함). */
+    private fun boundsIn(root: View, child: View): Rect {
+        var x = 0
+        var y = 0
+        var p: View? = child
+        while (p != null && p !== root) {
+            x += p.left
+            y += p.top
+            p = p.parent as? View
+        }
+        return Rect(x, y, x + child.width, y + child.height)
+    }
+
+    /** 실제 기기 화면 크기로 decor 를 측정·배치한다. */
+    private fun layoutAt(act: MainActivity, w: Int, h: Int) {
+        val decor = act.window.decorView
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        decor.layout(0, 0, w, h)
+    }
 
     // ───────────── 테스트 ─────────────
 
@@ -371,28 +396,67 @@ class MainActivityTest {
     }
 
     @Test
-    fun bannerSlot_startsGone_sitsAboveTabBar_andAdjustsBottomInset() {
+    fun layout_verticalColumn_bannerAndTabBarNeverCoverContent() {
         val act = launch()
+        val root = requireTag(act, "root_column") as LinearLayout
+        assertEquals(LinearLayout.VERTICAL, root.orientation)
+        assertEquals(3, root.childCount)
+        assertEquals("page_host", root.getChildAt(0).tag)
+        assertEquals("banner_slot", root.getChildAt(1).tag)
+        assertEquals("tab_bar", root.getChildAt(2).tag)
+        val hostLp = root.getChildAt(0).layoutParams as LinearLayout.LayoutParams
+        assertEquals("본문이 남는 높이를 모두 차지", 1f, hostLp.weight)
+        assertEquals("본문은 높이 0 + weight", 0, hostLp.height)
         val slot = requireTag(act, "banner_slot")
-        assertEquals(View.GONE, slot.visibility)
-        val bottom = requireTag(act, "tab_bar").parent as LinearLayout
-        assertEquals(2, bottom.childCount)
-        assertEquals("banner_slot", bottom.getChildAt(0).tag)
-        assertEquals("tab_bar", bottom.getChildAt(1).tag)
-        assertEquals(LinearLayout.VERTICAL, bottom.orientation)
+        assertEquals("로드 전·실패 시 배너 슬롯은 접힌 상태", View.GONE, slot.visibility)
 
-        val scroll = requireTag(act, "page_scroll") as ScrollView
-        val base = act.dp(108f)
-        assertEquals(base, scroll.paddingBottom)
-        act.applyAdBottomInset(act.dp(56f))
-        assertEquals(base + act.dp(56f), scroll.paddingBottom)
-        act.applyAdBottomInset(0)
-        assertEquals(base, scroll.paddingBottom)
-        // 탭 전환 뒤에도 배너 여백이 유지된다
-        act.applyAdBottomInset(act.dp(50f))
+        val w = 1080
+        val h = 1920
+        layoutAt(act, w, h)
+        val tab = requireTag(act, "tab_bar")
+        val host0 = requireTag(act, "page_host")
+        val noBannerHost = boundsIn(root, host0)
+        val tabRect = boundsIn(root, tab)
+        assertEquals("배너 없을 때 슬롯 높이 0", 0, slot.height)
+        assertTrue("배너 없을 때 본문이 탭바 위에서 끝남", noBannerHost.bottom <= tabRect.top)
+        assertTrue("탭바는 화면 안에 있음", tabRect.bottom <= root.height - root.paddingBottom)
+        assertEquals("본문 스크롤 하단 여백", act.dp(16f), requireTag(act, "page_scroll").paddingBottom)
+
+        // 배너가 로드된 상태: 적응형 배너 높이(60dp)만큼 슬롯이 자리를 차지한다.
+        val bannerPx = act.dp(60f)
+        (requireTag(act, "banner_ad_container") as FrameLayout).addView(
+            View(act),
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bannerPx),
+        )
+        slot.visibility = View.VISIBLE
+        layoutAt(act, w, h)
+
+        val host = requireTag(act, "page_host")
+        val scroll = requireTag(act, "page_scroll")
+        val slotRect = boundsIn(root, slot)
+        val hostRect = boundsIn(root, host)
+        val scrollRect = boundsIn(root, scroll)
+        val tabRectWithBanner = boundsIn(root, tab)
+
+        assertTrue("배너 슬롯이 배너 높이를 온전히 차지", slotRect.height() >= bannerPx)
+        assertTrue(
+            "본문이 배너 위에서 끝남(겹침 없음): host=${hostRect.bottom}, slot=${slotRect.top}",
+            hostRect.bottom <= slotRect.top,
+        )
+        assertTrue("스크롤 뷰가 배너·탭바를 침범하지 않음", scrollRect.bottom <= slotRect.top)
+        assertTrue("배너가 탭바 위에서 끝남", slotRect.bottom <= tabRectWithBanner.top)
+        assertTrue("탭바는 화면 안에 있음", tabRectWithBanner.bottom <= root.height - root.paddingBottom)
+        assertEquals("배너가 차지한 높이만큼 본문이 줄어든다", noBannerHost.height() - hostRect.height(), slotRect.height())
+        assertEquals("탭바는 배너 유무와 무관하게 화면 아래 고정", tabRect, tabRectWithBanner)
+
+        // 달력·설정 탭에서도 본문이 배너·탭바 위에서 끝나는 구조가 유지된다.
         clickTag(act, "tab_calendar")
-        val calScroll = requireTag(act, "page_scroll") as ScrollView
-        assertEquals(base + act.dp(50f), calScroll.paddingBottom)
+        layoutAt(act, w, h)
+        assertTrue(boundsIn(root, requireTag(act, "page_scroll")).bottom <= boundsIn(root, slot).top)
+        clickTag(act, "tab_settings")
+        layoutAt(act, w, h)
+        assertTrue(boundsIn(root, requireTag(act, "page_scroll")).bottom <= boundsIn(root, slot).top)
+        assertTrue(boundsIn(root, slot).bottom <= boundsIn(root, requireTag(act, "tab_bar")).top)
     }
 
     @Test
