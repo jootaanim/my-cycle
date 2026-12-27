@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""나의 주기 런처 아이콘·스토어 에셋 생성 (PIL).
+"""초간단생리달력 런처 아이콘·스토어 에셋 생성 (PIL).
 
 아이콘 원본: downloads/my-cycle-store-v1.0.0/icon-candidates/04-modern-graphic.png
 (로즈 그라디언트 배경 위 '모던 그래픽 프로필' — 얼굴·달 문양, 1024x1024 RGB)

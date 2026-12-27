@@ -25,14 +25,14 @@ internal fun MainActivity.buildTodayScreen(): View {
         tag = "today_screen"
     }
 
-    // ── 상단 헤더: 나의 주기 + 오늘 날짜 ──
+    // ── 상단 헤더: 초간단생리달력 + 오늘 날짜 ──
     val header = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(20f), dp(16f), dp(20f), dp(4f))
     }
     header.addView(
-        styledText("나의 주기", 24f, col(R.color.text_primary), bold = true).apply { tag = "today_title" },
+        styledText("초간단생리달력", 24f, col(R.color.text_primary), bold = true).apply { tag = "today_title" },
         LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
     )
     header.addView(

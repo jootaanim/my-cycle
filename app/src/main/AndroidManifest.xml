@@ -19,7 +19,7 @@
         android:supportsRtl="false"
         android:theme="@style/Theme.MyCycle">
 
-        <!-- Google AdMob 앱 ID (나의 주기). build.gradle.kts 의 manifestPlaceholders 로 주입된다.
+        <!-- Google AdMob 앱 ID (초간단생리달력). build.gradle.kts 의 manifestPlaceholders 로 주입된다.
              릴리스: ca-app-pub-4656291081553950~2978997339 / 디버그: Google 공식 테스트 앱 ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"

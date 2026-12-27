@@ -118,7 +118,7 @@ class MainActivityTest {
     fun launchEmpty_tabsAndWeekNavigation() {
         val act = launch()
         val texts = allTexts(act)
-        assertTrue(texts.contains("나의 주기"))
+        assertTrue(texts.contains("초간단생리달력"))
         assertTrue(texts.contains("12월 27일 일"))
         assertTrue(texts.any { it.contains("첫 생리 시작일을") })
         assertNull("기록 없을 땐 배지 없음", findTag(act.window.decorView, "gauge_badge"))

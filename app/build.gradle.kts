@@ -37,7 +37,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
-        // Google AdMob 앱 ID (나의 주기, pub-4656291081553950).
+        // Google AdMob 앱 ID (초간단생리달력, pub-4656291081553950).
         // AndroidManifest.xml 의 com.google.android.gms.ads.APPLICATION_ID 로 들어간다.
         // 디버그 빌드는 아래 debug 블록에서 Google 공식 테스트 앱 ID로 덮어쓴다.
         manifestPlaceholders["admobAppId"] = "ca-app-pub-4656291081553950~2978997339"

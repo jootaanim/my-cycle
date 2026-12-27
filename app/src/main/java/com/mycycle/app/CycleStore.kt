@@ -95,7 +95,7 @@ object BackupCodec {
             return BackupDecodeResult(null, "JSON 형식이 올바르지 않아요")
         }
         val app = root.optString("app", APP_TAG)
-        if (app != APP_TAG) return BackupDecodeResult(null, "나의 주기 백업 파일이 아니에요")
+        if (app != APP_TAG) return BackupDecodeResult(null, "초간단생리달력 백업 파일이 아니에요")
 
         val settingsJson = root.optJSONObject("settings")
         val cycleLength = settingsJson?.optInt("cycleLength", 28) ?: 28

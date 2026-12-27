@@ -51,8 +51,8 @@ ImageDraw.Draw(mask).rounded_rectangle([0, 0, 115, 115], radius=28, fill=255)
 img.paste(icon, (64, 62), mask)
 d = ImageDraw.Draw(img)
 
-text(d, (64, 204), "나의 주기", 78, (25, 31, 40), bold=2)
-text(d, (68, 310), "생리 주기 기록부터 약 먹을 시간 알림까지\n가장 간단하게 챙기세요", 28, (78, 89, 104), bold=1, spacing=10)
+text(d, (64, 212), "초간단생리달력", 72, (25, 31, 40), bold=2)
+text(d, (68, 314), "생리 주기 기록부터 약 먹을 시간 알림까지\n가장 간단하게 챙기세요", 28, (78, 89, 104), bold=1, spacing=10)
 
 # pill tag
 rounded(d, [66, 414, 314, 458], 22, (253, 233, 237), outline=(242, 184, 196), width=2)
@@ -75,8 +75,8 @@ rounded(d, [px0, py0, px1, py1], 38, (242, 244, 246), outline=(225, 229, 234), w
 rounded(d, [px0 + 10, py0 + 10, px1 - 10, py1 - 10], 30, (242, 244, 246))
 
 # header
-text(d, (px0 + 28, py0 + 30), "나의 주기", 21, (25, 31, 40), bold=1)
-text(d, (px1 - 28, py0 + 34), "12월 27일 일", 12, (107, 118, 132), anchor="ra")
+text(d, (px0 + 28, py0 + 31), "초간단생리달력", 19, (25, 31, 40), bold=1)
+text(d, (px1 - 28, py0 + 35), "12월 27일 일", 12, (107, 118, 132), anchor="ra")
 
 # week strip
 labels = ["일", "월", "화", "수", "목", "금", "토"]
