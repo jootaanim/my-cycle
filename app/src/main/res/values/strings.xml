@@ -2,7 +2,7 @@
 <!-- English (default) strings. Generated for v1.0.1 10-language support. -->
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/my-cycle/privacy-policy.html</string>
-    <string name="app_version_label" translatable="false">v1.0.2</string>
+    <string name="app_version_label" translatable="false">v1.0.3</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/1374629444</string>
 
     <string name="app_name">Simple Period Tracker</string>

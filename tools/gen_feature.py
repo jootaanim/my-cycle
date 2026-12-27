@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import math, os
 
-OUT = "/workspace/downloads/my-cycle-store-v1.0.2/feature-graphic-1024x500.png"
+OUT = "/workspace/downloads/my-cycle-store-v1.0.3/feature-graphic-1024x500.png"
 FONT = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf"
 W, H = 1024, 500
 
@@ -45,7 +45,7 @@ img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 d = ImageDraw.Draw(img)
 
 # app icon on the left
-icon = Image.open("/workspace/downloads/my-cycle-store-v1.0.2/icon-512.png").resize((116, 116), Image.LANCZOS)
+icon = Image.open("/workspace/downloads/my-cycle-store-v1.0.3/icon-512.png").resize((116, 116), Image.LANCZOS)
 mask = Image.new("L", (116, 116), 0)
 ImageDraw.Draw(mask).rounded_rectangle([0, 0, 115, 115], radius=28, fill=255)
 img.paste(icon, (64, 62), mask)

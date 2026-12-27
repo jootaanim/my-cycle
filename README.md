@@ -1,8 +1,8 @@
 # 초간단생리달력 (My Cycle) — 토스 스타일 생리 주기 앱
 
-매달 찾아오는 생리 주기를 간단하게 기록하고 다음 생리 예정일·배란일·가임기를 한눈에 확인하는 안드로이드 네이티브 앱입니다. **`com.jootaanim.mycycle` · v1.0.2 (versionCode 3) · Kotlin · minSdk 26 / targetSdk 36**
+매달 찾아오는 생리 주기를 간단하게 기록하고 다음 생리 예정일·배란일·가임기를 한눈에 확인하는 안드로이드 네이티브 앱입니다. **`com.jootaanim.mycycle` · v1.0.3 (versionCode 4) · Kotlin · minSdk 26 / targetSdk 36**
 
-> v1.0.2: 건강 앱 선언을 「생리 추적」만 남기고 재제출하기 위해, 기기 알림·복용 체크 기능을 완전히 제거한 순수 생리 기록·달력 앱입니다(예전 버전에서 저장한 기록과 설정은 그대로 이어집니다).
+> v1.0.3: 앱 내부 런처 아이콘(mipmap)을 사용자가 고른 토스 스타일 아이콘(로즈 체크 달력 + 3D 물방울)으로 교체했습니다. v1.0.2의 순수 생리 기록·달력 앱 기능과 기록·설정 이어받기는 그대로입니다.
 
 - 웹 소개: <https://jootaanim.github.io/my-cycle/>
 - 개인정보처리방침: <https://jootaanim.github.io/my-cycle/privacy-policy.html>
