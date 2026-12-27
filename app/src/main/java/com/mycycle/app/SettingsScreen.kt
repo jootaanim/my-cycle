@@ -31,6 +31,11 @@ internal fun MainActivity.buildSettingsScreen(): View {
         rightMargin = dp(16f)
         topMargin = dp(14f)
     })
+    col.addView(buildPillReminderCard(), matchWrap().apply {
+        leftMargin = dp(16f)
+        rightMargin = dp(16f)
+        topMargin = dp(12f)
+    })
     col.addView(buildGuideCard(), matchWrap().apply {
         leftMargin = dp(16f)
         rightMargin = dp(16f)
@@ -344,5 +349,240 @@ private fun MainActivity.buildInfoCard(): View {
         }
     )
     card.addView(notice, matchWrap().apply { topMargin = dp(12f) })
+    return card
+}
+
+private fun MainActivity.pillSwitch(tag: String, checked: Boolean, onChange: (Boolean) -> Unit): SwitchCompat =
+    SwitchCompat(this).apply {
+        isChecked = checked
+        this.tag = tag
+        buttonTintList = ColorStateList.valueOf(col(R.color.rose))
+        thumbTintList = ColorStateList.valueOf(col(R.color.white))
+        trackTintList = ColorStateList.valueOf(col(if (checked) R.color.rose else R.color.fill_strong))
+        setOnCheckedChangeListener { _, value -> onChange(value) }
+    }
+
+private fun MainActivity.buildPillReminderCard(): View {
+    val pill = data.pill
+    val today = Clock.today()
+    val card = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = cardBackground(22f)
+        setPadding(dp(18f), dp(18f), dp(18f), dp(18f))
+        tag = "settings_pill_card"
+    }
+
+    // 헤더 행: 복약 알림 + ON/OFF 스위치
+    val head = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    head.addView(
+        styledText("복약 알림", 16f, col(R.color.text_primary), bold = true),
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    )
+    val mainSwitch = pillSwitch("pill_switch", pill.enabled) { setPillEnabled(it) }
+    head.addView(mainSwitch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        leftMargin = dp(10f)
+    })
+    card.addView(head)
+    card.addView(
+        styledText(
+            if (pill.enabled) "매일 ${PillCalculator.timeText(pill)}에 약 먹을 시간을 알려드려요"
+            else "켜면 매일 정한 시각에 약 먹을 시간을 알려드려요",
+            12f,
+            col(if (pill.enabled) R.color.rose_deep else R.color.text_muted),
+            medium = pill.enabled,
+        ).apply {
+            setPadding(0, dp(6f), 0, 0)
+            tag = "pill_status_text"
+        }
+    )
+    card.addView(dividerView())
+
+    fun settingRow(
+        title: String,
+        value: String,
+        valueTag: String,
+        rowTag: String,
+        valueColorRes: Int = R.color.text_primary,
+        onClick: () -> Unit,
+    ): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4f), 0, dp(4f))
+            this.tag = rowTag
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+        row.addView(
+            styledText(title, 15f, col(R.color.text_primary), bold = true),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        row.addView(
+            styledText(value, 14f, col(valueColorRes), bold = true).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                tag = valueTag
+                maxWidth = dp(170f)
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                leftMargin = dp(8f)
+            }
+        )
+        row.addView(styledText("›", 20f, col(R.color.text_faint), bold = true).apply {
+            setPadding(dp(6f), 0, 0, 0)
+        })
+        return row
+    }
+
+    // 알림 시각
+    card.addView(
+        settingRow(
+            title = "알림 시각",
+            value = PillCalculator.timeText(pill),
+            valueTag = "pill_time_value",
+            rowTag = "pill_time_row",
+            valueColorRes = R.color.rose_deep,
+        ) { showPillTimePicker() }
+    )
+    card.addView(dividerView())
+
+    // 알림 제목·문구
+    card.addView(
+        settingRow(
+            title = "알림 제목",
+            value = pill.title,
+            valueTag = "pill_title_value",
+            rowTag = "pill_title_row",
+        ) { showPillTitleEditDialog() }
+    )
+    card.addView(dividerView())
+    card.addView(
+        settingRow(
+            title = "알림 문구",
+            value = pill.body,
+            valueTag = "pill_body_value",
+            rowTag = "pill_body_row",
+        ) { showPillBodyEditDialog() }
+    )
+    card.addView(dividerView())
+
+    // 개인정보 보호 옵션(잠금화면·알림 단순 문구)
+    val privacyRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val privacyTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    privacyTexts.addView(styledText("잠금화면·알림에 단순 문구 표시", 15f, col(R.color.text_primary), bold = true))
+    privacyTexts.addView(
+        styledText(
+            "켜면 알림에 '${PillSettings.PRIVACY_TITLE}'만 표시돼요",
+            12f,
+            col(R.color.text_muted),
+        ).apply { setPadding(0, dp(4f), 0, 0) }
+    )
+    privacyRow.addView(privacyTexts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    privacyRow.addView(
+        pillSwitch("pill_privacy_switch", pill.privacyMode) { setPillPrivacy(it) },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = dp(10f)
+        }
+    )
+    card.addView(privacyRow)
+
+    // 알림 미리보기
+    val preview = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = rounded(col(R.color.fill), 14f)
+        setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+        tag = "pill_preview_box"
+    }
+    preview.addView(styledText("알림 미리보기", 11f, col(R.color.text_muted), bold = true))
+    preview.addView(
+        styledText(PillCalculator.effectiveTitle(pill), 14f, col(R.color.text_primary), bold = true).apply {
+            setPadding(0, dp(6f), 0, 0)
+            tag = "pill_preview_title"
+        }
+    )
+    preview.addView(
+        styledText(PillCalculator.effectiveBody(pill), 12f, col(R.color.text_secondary)).apply {
+            setPadding(0, dp(3f), 0, 0)
+            tag = "pill_preview_body"
+        }
+    )
+    card.addView(preview, matchWrap().apply { topMargin = dp(14f) })
+    card.addView(dividerView())
+
+    // 복용·휴약 주기(선택)
+    val packRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val packTexts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    packTexts.addView(styledText("복용·휴약 주기 표시", 15f, col(R.color.text_primary), bold = true))
+    packTexts.addView(
+        styledText("복용 N일·휴약 M일을 오늘 탭에 보여줘요 (알림은 매일)", 12f, col(R.color.text_muted)).apply {
+            setPadding(0, dp(4f), 0, 0)
+        }
+    )
+    packRow.addView(packTexts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    packRow.addView(
+        pillSwitch("pill_pack_switch", pill.packEnabled) { setPillPackEnabled(it) },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = dp(10f)
+        }
+    )
+    card.addView(packRow)
+
+    if (pill.packEnabled) {
+        val pack = PillCalculator.packStatus(today, pill)
+        card.addView(
+            styledText(
+                if (pack != null) "오늘: ${pack.label}" else "오늘부터 복용 1일차로 시작해요",
+                13f,
+                col(if (pack == null || pack.isPillDay) R.color.mint_deep else R.color.amber),
+                bold = true,
+            ).apply {
+                tag = "pill_pack_status"
+                setPadding(0, dp(12f), 0, dp(4f))
+            }
+        )
+        card.addView(dividerView())
+        card.addView(
+            buildStepperRow(
+                title = "복용 일수",
+                subtitle = "1일 ~ 90일",
+                subtitleHighlight = false,
+                value = "${pill.pillDays}일",
+                minusTag = "pill_days_minus",
+                valueTag = "pill_days_value",
+                plusTag = "pill_days_plus",
+                canMinus = pill.pillDays > PillSettings.MIN_PILL_DAYS,
+                canPlus = pill.pillDays < PillSettings.MAX_PILL_DAYS,
+                onMinus = { changePillDays(-1) },
+                onPlus = { changePillDays(1) },
+            )
+        )
+        card.addView(dividerView())
+        card.addView(
+            buildStepperRow(
+                title = "휴약 일수",
+                subtitle = "0일 ~ 30일",
+                subtitleHighlight = false,
+                value = "${pill.restDays}일",
+                minusTag = "rest_days_minus",
+                valueTag = "rest_days_value",
+                plusTag = "rest_days_plus",
+                canMinus = pill.restDays > PillSettings.MIN_REST_DAYS,
+                canPlus = pill.restDays < PillSettings.MAX_REST_DAYS,
+                onMinus = { changeRestDays(-1) },
+                onPlus = { changeRestDays(1) },
+            )
+        )
+    }
     return card
 }

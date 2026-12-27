@@ -3,7 +3,9 @@ package com.mycycle.app
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -68,6 +70,18 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) readBackupFrom(uri) }
 
+    // Android 13+ 복약 알림 권한 — 사용자가 복약 알림 스위치를 켤 때 자연스럽게 요청한다.
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            if (data.pill.enabled) PillReminderScheduler.schedule(this, data.pill)
+            toast("복약 알림 권한을 허용했어요")
+        } else {
+            toast("알림 권한이 없으면 복약 알림이 표시되지 않아요. 기기 설정에서 알림을 허용해 주세요")
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -78,6 +92,14 @@ class MainActivity : AppCompatActivity() {
         selectedDate = today
         calSelectedDate = today
         calMonth = YearMonth.from(today)
+
+        // 복약 알림을 눌러 들어온 경우 오늘 탭으로 연다.
+        if (intent?.getBooleanExtra(PillReminderScheduler.EXTRA_OPEN_PILL, false) == true) {
+            tab = TAB_TODAY
+            selectedDate = today
+            calSelectedDate = today
+            calMonth = YearMonth.from(today)
+        }
 
         savedInstanceState?.let { st ->
             tab = st.getInt("tab", TAB_TODAY)
@@ -103,6 +125,21 @@ class MainActivity : AppCompatActivity() {
         render()
         showCrashLogIfAny()
         setupBanner()
+        PillReminderScheduler.ensureChannel(this)
+        if (data.pill.enabled) PillReminderScheduler.schedule(this, data.pill)
+    }
+
+    public override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent != null) setIntent(intent)
+        if (intent?.getBooleanExtra(PillReminderScheduler.EXTRA_OPEN_PILL, false) == true) {
+            val t = Clock.today()
+            tab = TAB_TODAY
+            selectedDate = t
+            calSelectedDate = t
+            calMonth = YearMonth.from(t)
+            render()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -373,6 +410,176 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // ───────────────────────── 복약 알림 동작 ─────────────────────────
+
+    internal fun isNotificationPermissionGranted(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private fun updatePill(newPill: PillSettings, reschedule: Boolean = false) {
+        saveData(data.copy(pill = newPill))
+        if (reschedule && newPill.enabled) PillReminderScheduler.schedule(this, newPill)
+        render()
+    }
+
+    /** 복약 알림 스위치 ON/OFF. 켤 때 Android 13+ 알림 권한을 요청하고 알람을 예약한다. */
+    internal fun setPillEnabled(enabled: Boolean) {
+        val today = Clock.today()
+        val newPill = data.pill.copy(
+            enabled = enabled,
+            packStartDate = data.pill.packStartDate ?: if (enabled) today else null,
+        )
+        saveData(data.copy(pill = newPill))
+        if (enabled) {
+            PillReminderScheduler.schedule(this, newPill)
+            if (!isNotificationPermissionGranted() && Build.VERSION.SDK_INT >= 33) {
+                try {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } catch (_: Throwable) {
+                    toast("기기 설정에서 알림 권한을 허용하면 복약 알림이 표시돼요")
+                }
+            }
+            toast("매일 ${PillCalculator.timeText(newPill)}에 복약 알림을 보내드려요")
+        } else {
+            PillReminderScheduler.cancel(this)
+            toast("복약 알림을 껐어요")
+        }
+        render()
+    }
+
+    internal fun setPillTime(hour: Int, minute: Int) {
+        val h = hour.coerceIn(0, 23)
+        val m = minute.coerceIn(0, 59)
+        updatePill(data.pill.copy(hour = h, minute = m), reschedule = true)
+        toast("복약 알림 시각을 ${PillCalculator.formatTime(h, m)}으로 바꿨어요")
+    }
+
+    internal fun setPillTitle(text: String) {
+        val t = text.trim().take(PillSettings.MAX_TITLE_LEN).ifBlank { PillSettings.DEFAULT_TITLE }
+        updatePill(data.pill.copy(title = t), reschedule = true)
+    }
+
+    internal fun setPillBody(text: String) {
+        val t = text.trim().take(PillSettings.MAX_BODY_LEN).ifBlank { PillSettings.DEFAULT_BODY }
+        updatePill(data.pill.copy(body = t), reschedule = true)
+    }
+
+    internal fun setPillPrivacy(enabled: Boolean) {
+        updatePill(data.pill.copy(privacyMode = enabled), reschedule = true)
+    }
+
+    internal fun setPillPackEnabled(enabled: Boolean) {
+        val today = Clock.today()
+        val newPill = data.pill.copy(
+            packEnabled = enabled,
+            packStartDate = if (enabled) (data.pill.packStartDate ?: today) else data.pill.packStartDate,
+        )
+        updatePill(newPill)
+    }
+
+    internal fun changePillDays(delta: Int) {
+        val cur = data.pill.pillDays
+        val next = (cur + delta).coerceIn(PillSettings.MIN_PILL_DAYS, PillSettings.MAX_PILL_DAYS)
+        if (next == cur) return
+        updatePill(data.pill.copy(pillDays = next))
+    }
+
+    internal fun changeRestDays(delta: Int) {
+        val cur = data.pill.restDays
+        val next = (cur + delta).coerceIn(PillSettings.MIN_REST_DAYS, PillSettings.MAX_REST_DAYS)
+        if (next == cur) return
+        updatePill(data.pill.copy(restDays = next))
+    }
+
+    /** 오늘(또는 지정한 날)의 복용 완료 체크를 켜고 끈다. */
+    internal fun togglePillTaken(date: LocalDate) {
+        val key = date.toString()
+        val next = data.pillTakenDates.toMutableSet()
+        val taken: Boolean
+        if (key in next) {
+            next.remove(key)
+            taken = false
+        } else {
+            next.add(key)
+            taken = true
+        }
+        saveData(data.copy(pillTakenDates = next.toSet()))
+        render()
+        toast(if (taken) "복용 완료로 표시했어요" else "복용 체크를 해제했어요")
+    }
+
+    internal fun showPillTimePicker() {
+        android.app.TimePickerDialog(
+            this,
+            { _, h, m -> setPillTime(h, m) },
+            data.pill.hour,
+            data.pill.minute,
+            true,
+        ).show()
+    }
+
+    internal fun showPillTitleEditDialog() {
+        editPillText(
+            dialogTitle = "알림 제목",
+            initial = data.pill.title,
+            hint = PillSettings.DEFAULT_TITLE,
+            maxLen = PillSettings.MAX_TITLE_LEN,
+        ) { setPillTitle(it) }
+    }
+
+    internal fun showPillBodyEditDialog() {
+        editPillText(
+            dialogTitle = "알림 문구",
+            initial = data.pill.body,
+            hint = PillSettings.DEFAULT_BODY,
+            maxLen = PillSettings.MAX_BODY_LEN,
+        ) { setPillBody(it) }
+    }
+
+    private fun editPillText(
+        dialogTitle: String,
+        initial: String,
+        hint: String,
+        maxLen: Int,
+        onSave: (String) -> Unit,
+    ) {
+        val input = android.widget.EditText(this).apply {
+            setText(initial)
+            this.hint = hint
+            isSingleLine = true
+            setSelection(text.length)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextColor(col(R.color.text_primary))
+            setHintTextColor(col(R.color.text_muted))
+            setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
+            background = rounded(col(R.color.fill), 14f)
+            tag = "pill_text_input"
+        }
+        val box = FrameLayout(this).apply {
+            setPadding(dp(22f), dp(8f), dp(22f), dp(4f))
+        }
+        box.addView(input, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(dialogTitle)
+            .setView(box)
+            .setPositiveButton("저장", null)
+            .setNegativeButton("취소", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val text = input.text.toString().trim()
+                if (text.isEmpty()) {
+                    toast("내용을 입력해 주세요")
+                } else {
+                    dialog.dismiss()
+                    onSave(text.take(maxLen))
+                    toast("알림 ${dialogTitle}을(를) 바꿨어요")
+                }
+            }
+        }
+        dialog.show()
+    }
+
     // ───────────────────────── 설정 동작 ─────────────────────────
 
     internal fun changeCycleLength(delta: Int) {
@@ -403,6 +610,7 @@ class MainActivity : AppCompatActivity() {
             .setMessage("기기 안의 모든 생리 기록과 설정이 삭제돼요. 되돌릴 수 없어요.")
             .setPositiveButton("초기화") { _, _ ->
                 store.clear()
+                PillReminderScheduler.cancel(this)
                 data = CycleData()
                 val t = Clock.today()
                 selectedDate = t
@@ -465,7 +673,7 @@ class MainActivity : AppCompatActivity() {
                 .setMessage("지금 기록 ${data.records.size}개를 백업 파일의 기록 ${incoming.records.size}개와 설정으로 바꿀까요?")
                 .setPositiveButton("가져오기") { _, _ ->
                     saveData(incoming)
-                    val t = Clock.today()
+                    PillReminderScheduler.schedule(this, incoming.pill)
                     calMonth = YearMonth.from(calSelectedDate)
                     render()
                     toast("백업을 가져왔어요")
@@ -482,6 +690,7 @@ class MainActivity : AppCompatActivity() {
         val result = BackupCodec.decode(json)
         val incoming = result.data ?: return false
         saveData(incoming)
+        PillReminderScheduler.schedule(this, incoming.pill)
         render()
         return true
     }

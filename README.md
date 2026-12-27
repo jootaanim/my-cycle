@@ -1,6 +1,6 @@
 # 나의 주기 (My Cycle) — 토스 스타일 생리 주기 앱
 
-매달 찾아오는 생리 주기를 간단하게 기록하고 다음 생리 예정일·배란일·가임기를 한눈에 확인하는 안드로이드 네이티브 앱입니다. **`com.mycycle.app` · v1.0.0 (versionCode 1) · Kotlin · minSdk 26 / targetSdk 36**
+매달 찾아오는 생리 주기를 간단하게 기록하고 다음 생리 예정일·배란일·가임기를 한눈에 확인하는 안드로이드 네이티브 앱입니다. 매일 약 먹을 시간을 알려 주는 **로컬 복약 알림**과 오늘의 **복용 완료 체크**도 함께 제공합니다. **`com.mycycle.app` · v1.0.0 (versionCode 1) · Kotlin · minSdk 26 / targetSdk 36**
 
 - 웹 소개: <https://jootaanim.github.io/my-cycle/>
 - 개인정보처리방침: <https://jootaanim.github.io/my-cycle/privacy-policy.html>
@@ -10,10 +10,22 @@
 
 - **오늘 탭**: 헤더(오늘 날짜), 주간 캘린더 스트립(선택 날짜 강조, 생리일·가임기·배란 점, 일/토 색 구분), `생리 시작` / `생리 종료` 버튼, 커스텀 Canvas 원형 도넛 게이지(D-day·예정일·상태 배지), 최근 주기 기록 3칸 카드(+ 기록 추가, 빈 칸은 이전 기록 추가)
 - **달력 탭**: 월간 캘린더 그리드(생리 기록일, 다음 예상 생리일, 가임기, 배란일, 오늘 구분), 이전/다음 달·오늘 이동, 선택 날짜 상태·기록 수정/삭제·추가, 생리 시작/종료
-- **설정 탭**: 평균 주기 길이(20~45일), 평균 생리 기간(2~10일), 실제 평균 주기 자동 반영 스위치, 계산 기준 안내, JSON 백업 내보내기/가져오기, 전체 기록 초기화, 개인정보처리방침 링크, 앱 버전
-- **데이터 저장**: 기기 내부 SharedPreferences + org.json만 사용(외부 서버 전송 없음). release 빌드에는 샘플 기록을 넣지 않아 빈 상태에서 시작합니다.
+- **복약 알림(로컬 알림)**: 설정 탭의 **복약 알림** 카드에서 ON/OFF 스위치, 매일 알림 시각(TimePicker · 기본 21:00), 알림 제목·문구 커스터마이즈(기본 “약 먹을 시간입니다” · “오늘의 기록도 함께 챙겨 보세요”), 잠금화면·알림 단순 문구 표시(예: “오늘의 일정 알림”), 복용·휴약 주기 표시(선택: 복용 N일 / 휴약 M일)를 설정합니다.
+  - Android 13+에서는 스위치를 켤 때 `POST_NOTIFICATIONS` 권한을 요청합니다.
+  - `AlarmManager.setAndAllowWhileIdle`(정확한 알람 권한 불필요)로 다음 알림을 예약하고, `PillReminderReceiver`가 알림 표시 후 다음 날을 재예약합니다. `PillBootReceiver`가 재부팅(`BOOT_COMPLETED`)·앱 업데이트·시간대 변경 시 재등록합니다.
+  - NotificationChannel `pill_reminder`(복약 알림), 알림 탭 시 `MainActivity`의 오늘 탭으로 이동.
+  - 스위치가 켜져 있으면 오늘 탭에 **오늘의 약** 카드가 나타나 `복용 완료` 체크(날짜별 로컬 저장)와 복용·휴약 주기 표시를 제공합니다.
+- **설정 탭**: 평균 주기 길이(20~45일), 평균 생리 기간(2~10일), 실제 평균 주기 자동 반영 스위치, 복약 알림 카드, 계산 기준 안내, JSON 백업 내보내기/가져오기, 전체 기록 초기화, 개인정보처리방침 링크, 앱 버전
+- **데이터 저장**: 생리 기록·설정·복약 알림 설정·복용 완료 체크까지 기기 내부 SharedPreferences + org.json만 사용(외부 서버 전송 없음). release 빌드에는 샘플 기록을 넣지 않아 빈 상태에서 시작합니다. JSON 백업에도 복약 알림 설정·복용 완료 체크가 포함됩니다.
 - **광고**: 하단 탭바 바로 위 고정 적응형 배너(Google AdMob `play-services-ads:24.9.0`). 로드 전·실패 시 슬롯 `GONE`, 배너 표시 시 본문 스크롤 하단 여백 자동 보정.
 - **디자인**: 토스 스타일 `#F2F4F6` 배경, 22dp 둥근 화이트 카드, 로즈/코랄 포인트(`#E85D75` / `#F04452`), 가임기·배란 민트(`#00B894`), 토요일 블루(`#3182F6`), 다크 모드 대응.
+
+## 권한
+
+- `INTERNET`, `ACCESS_NETWORK_STATE`, `com.google.android.gms.permission.AD_ID` — AdMob 배너 광고
+- `POST_NOTIFICATIONS` — Android 13+ 복약 알림 표시(스위치를 켤 때 요청)
+- `RECEIVE_BOOT_COMPLETED` — 재부팅 후 복약 알림 예약 복원
+- 정확한 알람 권한(`SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM`)은 사용하지 않습니다.
 
 ## 주기 계산 기준
 
@@ -69,9 +81,11 @@ app/
     CycleModels.kt         모델·날짜 표기 도우미
     CycleCalculator.kt     주기 계산·기록 조작 순수 로직
     CycleStore.kt          SharedPreferences 저장·JSON 백업 코덱
+    PillModels.kt          복약 알림 설정·복용/휴약 계산·알림 문구 로직
+    PillReminder.kt        AlarmManager 예약·NotificationChannel·리시버(복약 알림)
     Ui.kt / MyCycleApp.kt  공통 UI 헬퍼·CrashLog
   src/debug/res/values/strings.xml   디버그용 테스트 배너 단위 ID
-  src/test/java/com/mycycle/app/     CycleCalculatorTest · BackupCodecTest · MainActivityTest(Robolectric)
+  src/test/java/com/mycycle/app/     CycleCalculatorTest · PillCalculatorTest · BackupCodecTest · PillReminderTest · MainActivityTest(Robolectric API 35)
 docs/                      GitHub Pages (index.html · privacy-policy.html · icon-512.png)
 .github/workflows/android.yml       테스트 + debug/release 빌드 검증 CI
 ```

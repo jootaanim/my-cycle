@@ -51,8 +51,14 @@ data class CycleSettings(
 data class CycleData(
     val records: List<PeriodRecord> = emptyList(),
     val settings: CycleSettings = CycleSettings(),
+    /** 복약 알림 설정(기기 내부에만 저장) */
+    val pill: PillSettings = PillSettings(),
+    /** 복용 완료 체크한 날짜들(ISO yyyy-MM-dd 문자열, 기기 내부에만 저장) */
+    val pillTakenDates: Set<String> = emptySet(),
 ) {
     val sortedRecords: List<PeriodRecord> get() = records.sortedBy { it.start }
+
+    fun isPillTaken(date: LocalDate): Boolean = date.toString() in pillTakenDates
 
     fun ongoingRecord(today: LocalDate): PeriodRecord? =
         records.filter { it.ongoing && !it.start.isAfter(today) }.maxByOrNull { it.start }

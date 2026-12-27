@@ -103,6 +103,15 @@ internal fun MainActivity.buildTodayScreen(): View {
         rightMargin = dp(16f)
     })
 
+    // ── 복약 알림 (스위치가 켜져 있을 때만 표시): 오늘 복용 완료 체크 ──
+    if (data.pill.enabled) {
+        col.addView(buildPillTodayCard(today), matchWrap().apply {
+            leftMargin = dp(16f)
+            rightMargin = dp(16f)
+            topMargin = dp(12f)
+        })
+    }
+
     // ── 최근 주기 기록 ──
     col.addView(buildRecentRecordsHeader())
     col.addView(buildRecordCardsRow(today))
@@ -484,5 +493,83 @@ private fun MainActivity.buildEmptyRecordCard(index: Int, noRecordsAtAll: Boolea
             topMargin = dp(4f)
         }
     )
+    return card
+}
+
+private fun MainActivity.buildPillTodayCard(today: LocalDate): View {
+    val pill = data.pill
+    val taken = data.isPillTaken(today)
+    val pack = PillCalculator.packStatus(today, pill)
+
+    val card = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = cardBackground(20f)
+        setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
+        tag = "pill_today_card"
+    }
+
+    val left = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+    }
+    val titleRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    titleRow.addView(styledText("오늘의 약", 15f, col(R.color.text_primary), bold = true))
+    titleRow.addView(
+        styledText("매일 ${PillCalculator.timeText(pill)}", 11f, col(R.color.rose_deep), bold = true).apply {
+            background = rounded(col(R.color.rose_soft), 10f)
+            setPadding(dp(8f), dp(4f), dp(8f), dp(4f))
+            tag = "pill_today_time"
+            contentDescription = "복약 알림 시각 매일 ${PillCalculator.timeText(pill)}"
+        },
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = dp(8f)
+        }
+    )
+    left.addView(titleRow)
+
+    if (pack != null) {
+        left.addView(
+            styledText(
+                pack.label,
+                12f,
+                col(if (pack.isPillDay) R.color.mint_deep else R.color.amber),
+                bold = true,
+            ).apply {
+                tag = "pill_today_pack"
+                setPadding(0, dp(6f), 0, 0)
+            }
+        )
+    }
+    left.addView(
+        styledText(
+            if (taken) "오늘 복용을 완료했어요" else "복용했으면 오른쪽 버튼을 눌러 주세요",
+            12f,
+            col(R.color.text_muted),
+        ).apply {
+            setPadding(0, dp(4f), 0, 0)
+        }
+    )
+    card.addView(left)
+
+    val btn = pillButton(
+        text = if (taken) "✓ 복용 완료" else "복용 완료 체크",
+        textColor = col(if (taken) R.color.mint_deep else R.color.rose_deep),
+        bg = col(if (taken) R.color.mint_soft else R.color.card),
+        strokeColor = if (taken) 0 else col(R.color.rose_border),
+        tag = "btn_taken_today",
+        heightDp = 42f,
+        radiusDp = 21f,
+        sizeSp = 13f,
+    ).apply {
+        contentDescription = if (taken) "복용 완료 해제" else "오늘 복용 완료로 표시"
+        setOnClickListener { togglePillTaken(today) }
+    }
+    card.addView(btn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42f)).apply {
+        leftMargin = dp(10f)
+    })
     return card
 }
