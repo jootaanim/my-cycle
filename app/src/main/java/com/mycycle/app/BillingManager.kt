@@ -18,8 +18,10 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 
 /**
- * Google Play Billing — 1회성 비소모성 인앱 상품 `remove_ads`(광고 제거)를 처리한다(v1.0.4).
+ * Google Play Billing — 1회성 비소모성 인앱 상품 `remove_ads`(광고 제거)를 처리한다(v1.0.4~, Billing 8.3.0).
  *
+ * - Billing 8.3.0 API: `QueryProductDetailsResult`·`oneTimePurchaseOfferDetailsList`·
+ *   `PendingPurchasesParams`·`enableAutoServiceReconnection()`을 사용한다.
  * - 앱 시작·복귀(onResume) 때 `queryPurchasesAsync(INAPP)`로 기존 구매를 자동 복원하고,
  *   승인되지 않은 구매는 `acknowledgePurchase`로 즉시 승인한다.
  * - 구매가 확인되면 [AdFreeStore](SharedPreferences)에 캐시해 오프라인에서도 광고를 숨긴다.
@@ -92,6 +94,8 @@ class BillingManager(
                 .enablePendingPurchases(
                     PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
                 )
+                // Billing 8.x: 서비스 연결이 끊겨도 다음 요청 때 자동으로 다시 연결한다.
+                .enableAutoServiceReconnection()
                 .build()
             client = c
             connect(c)
@@ -135,9 +139,12 @@ class BillingManager(
             return
         }
         try {
-            val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            // Billing 8.x: 1회성 상품의 오퍼(oneTimePurchaseOfferDetailsList)에서 offerToken을 넘긴다.
+            val offerToken = details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.offerToken
+            val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(details)
-                .build()
+            if (!offerToken.isNullOrBlank()) productParamsBuilder.setOfferToken(offerToken)
+            val productParams = productParamsBuilder.build()
             val flowParams = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(listOf(productParams))
                 .build()
@@ -239,13 +246,17 @@ class BillingManager(
             val params = QueryProductDetailsParams.newBuilder()
                 .setProductList(listOf(product))
                 .build()
-            c.queryProductDetailsAsync(params) { result, details ->
+            c.queryProductDetailsAsync(params) { result, queryResult ->
                 post {
                     if (destroyed) return@post
-                    val detail = details?.firstOrNull { it.productId == AdFreeStore.PRODUCT_ID }
+                    // Billing 8.x: 상품 조회 결과는 QueryProductDetailsResult.productDetailsList 로 온다.
+                    val detail = queryResult?.productDetailsList
+                        ?.firstOrNull { it.productId == AdFreeStore.PRODUCT_ID }
                     if (result.responseCode == BillingClient.BillingResponseCode.OK && detail != null) {
                         productDetails = detail
-                        val price = detail.oneTimePurchaseOfferDetails?.formattedPrice
+                        // 8.x: 1회성 오퍼 가격은 oneTimePurchaseOfferDetailsList 첫 항목의 formattedPrice.
+                        val price = detail.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                            ?.formattedPrice
                             ?.takeIf { it.isNotBlank() } ?: AdFreeStore.DEFAULT_PRICE
                         val nextStatus = if (state.status == Status.PRODUCT_UNAVAILABLE) Status.CONNECTED else state.status
                         update(state.copy(productReady = true, priceText = price, status = nextStatus))
