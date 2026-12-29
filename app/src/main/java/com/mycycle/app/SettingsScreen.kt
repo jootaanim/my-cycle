@@ -46,8 +46,91 @@ internal fun MainActivity.buildSettingsScreen(): View {
         rightMargin = dp(16f)
         topMargin = dp(12f)
     })
+    // 광고 제거(인앱 결제) 카드 — 개인용 무광고 빌드(billing_enabled=false)에는 나오지 않는다.
+    if (billingEnabled()) {
+        col.addView(buildRemoveAdsCard(), matchWrap().apply {
+            leftMargin = dp(16f)
+            rightMargin = dp(16f)
+            topMargin = dp(12f)
+        })
+    }
     col.addView(View(this), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(16f)))
     return col
+}
+
+private fun MainActivity.buildRemoveAdsCard(): View {
+    val card = sectionCard(getString(R.string.remove_ads_title), "remove_ads_card")
+    removeAdsCard = card
+
+    val badge = styledText(getString(R.string.remove_ads_done_badge), 12.5f, col(R.color.blue), bold = true).apply {
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+        background = rounded(col(R.color.blue_soft), 14f)
+        visibility = View.GONE
+        tag = "remove_ads_badge"
+    }
+    card.addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10f) })
+    removeAdsBadge = badge
+
+    val sub = styledText(getString(R.string.remove_ads_sub), 13f, col(R.color.text_secondary)).apply {
+        setLineSpacing(0f, 1.35f)
+        tag = "remove_ads_sub"
+    }
+    card.addView(sub, matchWrap().apply { bottomMargin = dp(14f) })
+    removeAdsSub = sub
+
+    val priceBtn = TextView(this).apply {
+        text = getString(R.string.remove_ads_button, AdFreeStore.DEFAULT_PRICE)
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTextColor(col(R.color.white))
+        typeface = boldTypeface()
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        background = rippleBg(col(R.color.blue), 16f)
+        isClickable = true
+        isFocusable = true
+        tag = "remove_ads_price_btn"
+        setOnClickListener { onRemoveAdsBuyClick() }
+    }
+    card.addView(priceBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50f)))
+    removeAdsPriceBtn = priceBtn
+
+    val restoreBtn = TextView(this).apply {
+        text = getString(R.string.remove_ads_restore)
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextColor(col(R.color.text_primary))
+        typeface = boldTypeface()
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        background = rippleBg(col(R.color.fill), 14f)
+        isClickable = true
+        isFocusable = true
+        tag = "remove_ads_restore_btn"
+        setOnClickListener { onRemoveAdsRestoreClick() }
+    }
+    card.addView(restoreBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44f)).apply { topMargin = dp(8f) })
+    removeAdsRestoreBtn = restoreBtn
+
+    val note = styledText(getString(R.string.remove_ads_play_note), 11.5f, col(R.color.text_muted)).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, dp(10f), 0, 0)
+        tag = "remove_ads_play_note"
+    }
+    card.addView(note)
+    removeAdsPlayNote = note
+
+    val status = styledText("", 12.5f, col(R.color.blue), bold = true).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, dp(8f), 0, 0)
+        visibility = View.GONE
+        tag = "remove_ads_status"
+    }
+    card.addView(status)
+    removeAdsStatus = status
+
+    renderRemoveAdsCard()
+    return card
 }
 
 private fun MainActivity.sectionCard(title: String, tag: String): LinearLayout =

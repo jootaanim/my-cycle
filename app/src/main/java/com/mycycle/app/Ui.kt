@@ -100,7 +100,7 @@ fun TextView.style(sizeSp: Float, color: Int, bold: Boolean = false, medium: Boo
     return this
 }
 
-/** 토스 스타일 둥근 흰 카드. */
+/** 깔끔한 카드형 둥근 흰 카드. */
 fun Context.cardBackground(radiusDp: Float = 22f, stroke: Boolean = true): GradientDrawable =
     rounded(
         col(R.color.card),
