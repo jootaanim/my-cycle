@@ -172,7 +172,7 @@ class MainActivityTest {
         clickTag(act, "tab_settings")
         assertNotNull(findTag(act.window.decorView, "settings_screen"))
         assertTrue(allTexts(act).contains("평균 주기 길이"))
-        assertEquals("v1.0.5", textOf(act, "app_version"))
+        assertEquals("v1.0.6", textOf(act, "app_version"))
         assertTrue(textOf(act, "local_only_notice").contains("기기 내부에만 저장"))
         assertTrue(textOf(act, "admob_notice").contains("AdMob"))
 
@@ -483,7 +483,7 @@ class MainActivityTest {
         assertNotNull(findTag(act.window.decorView, "settings_info_card"))
         assertNotNull(findTag(act.window.decorView, "btn_privacy"))
         assertTrue(settingsTexts.any { it.contains("의료 진단") })
-        assertEquals("v1.0.5", textOf(act, "app_version"))
+        assertEquals("v1.0.6", textOf(act, "app_version"))
 
         // 달력 탭도 복약 문구 없음
         clickTag(act, "tab_calendar")
@@ -544,7 +544,7 @@ class MainActivityTest {
         clickTag(act, "tab_calendar")
         assertEquals("2026년 12월", textOf(act, "cal_month_title"))
         clickTag(act, "tab_settings")
-        assertEquals("v1.0.5", textOf(act, "app_version"))
+        assertEquals("v1.0.6", textOf(act, "app_version"))
         clickTag(act, "tab_today")
         clickTag(act, "btn_start")
         assertEquals("생리 중", textOf(act, "gauge_badge"))

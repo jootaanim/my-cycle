@@ -2,8 +2,10 @@
 <!-- English (default) strings. Generated for v1.0.1 10-language support. -->
 <resources>
     <string name="privacy_policy_url" translatable="false">https://jootaanim.github.io/my-cycle/privacy-policy.html</string>
-    <string name="app_version_label" translatable="false">v1.0.5</string>
+    <string name="app_version_label" translatable="false">v1.0.6</string>
     <string name="admob_banner_unit_id" translatable="false">ca-app-pub-4656291081553950/1374629444</string>
+    <string name="play_store_url" translatable="false">https://play.google.com/store/apps/details?id=com.jootaanim.mycycle</string>
+    <string name="developer_apps_url" translatable="false">https://jootaanim.github.io/</string>
 
     <string name="app_name">Simple Period Tracker</string>
     <string name="tab_today">Today</string>
@@ -164,26 +166,16 @@
     <string name="weekday_short_pattern">EEE</string>
 
 
-    <!-- 인앱 결제: 광고 제거 (remove_ads, 1회성 비소모성 · v1.0.4) -->
-    <string name="remove_ads_title">Remove ads</string>
-    <string name="remove_ads_sub">One purchase removes ads permanently for this Google account. If you reinstall the app, use Restore purchase to bring it back.</string>
-    <string name="remove_ads_button">Remove ads · %1$s</string>
-    <string name="remove_ads_done_badge">Ads removed ✓</string>
-    <string name="remove_ads_done_sub">Ads are no longer shown.</string>
-    <string name="remove_ads_restore">Restore purchase</string>
-    <string name="remove_ads_play_note">Payment is processed through Google Play.</string>
-    <string name="remove_ads_status_connecting">Connecting to Google Play…</string>
-    <string name="remove_ads_status_connected">Connected to Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play is not available right now. Please try again shortly.</string>
-    <string name="remove_ads_status_product_unavailable">The remove-ads item could not be loaded. Please try again shortly.</string>
-    <string name="remove_ads_status_purchasing">Opening the payment screen…</string>
-    <string name="remove_ads_status_pending">Your payment is pending approval. Ads will disappear once approved.</string>
-    <string name="remove_ads_status_purchased">Ads removed.</string>
-    <string name="remove_ads_status_restored">Purchase restored.</string>
-    <string name="remove_ads_status_restore_empty">No purchase to restore was found.</string>
-    <string name="remove_ads_status_canceled">Purchase canceled.</string>
-    <string name="remove_ads_status_failed">The purchase could not be completed. Please try again shortly.</string>
-    <string name="remove_ads_status_already_owned">You already own this item. Loading your purchase…</string>
+    <!-- 설정: 앱 공유하기 · 개발자의 다른 앱 보기 (Rule 14, v1.0.6) -->
+    <string name="share_section_title">Share &amp; more apps</string>
+    <string name="settings_share_title">Share this app</string>
+    <string name="settings_share_sub">Tell a friend about this app</string>
+    <string name="settings_more_apps_title">See developer\'s other apps</string>
+    <string name="settings_more_apps_sub">Browse more apps by the developer</string>
+    <string name="share_chooser_title">Share app</string>
+    <string name="share_app_desc">Easily track your period and see your next period, ovulation, and fertile window at a glance.</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="toast_share_failed">No app available to share with</string>
 
     <plurals name="record_duration_days">
         <item quantity="one">%1$d day</item>

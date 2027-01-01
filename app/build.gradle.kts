@@ -36,8 +36,8 @@ android {
         applicationId = "com.jootaanim.mycycle"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
         // Google AdMob 앱 ID (초간단생리달력, pub-4656291081553950).
         // AndroidManifest.xml 의 com.google.android.gms.ads.APPLICATION_ID 로 들어간다.
         // 디버그 빌드는 아래 debug 블록에서 Google 공식 테스트 앱 ID로 덮어쓴다.
@@ -118,9 +118,6 @@ dependencies {
     implementation("androidx.browser:browser:1.8.0")
     // Google AdMob (하단 배너 광고) — Kotlin 2.1.21 호환 검증된 24.9.0
     implementation("com.google.android.gms:play-services-ads:24.9.0")
-    // Google Play Billing — 1회성 비소모성 '광고 제거'(remove_ads, 2,900원) 인앱 결제 (v1.0.4, v1.0.5에서 8.3.0).
-    // Play Console이 8.0.0 이상을 요구하고, 8.3.0은 Kotlin 2.1.21과 호환 검증됐다(jootaanim/morning-alarm 04dd863).
-    implementation("com.android.billingclient:billing-ktx:8.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core:1.6.1")

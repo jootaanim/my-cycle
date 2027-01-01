@@ -160,26 +160,16 @@
     <string name="weekday_short_pattern">EEE</string>
 
 
-    <!-- 인앱 결제: 광고 제거 (remove_ads, 1회성 비소모성 · v1.0.4) -->
-    <string name="remove_ads_title">Hapus iklan</string>
-    <string name="remove_ads_sub">Satu kali pembelian menghapus iklan secara permanen untuk akun Google ini. Jika Anda menginstal ulang aplikasi, gunakan Pulihkan pembelian untuk mengembalikannya.</string>
-    <string name="remove_ads_button">Hapus iklan · %1$s</string>
-    <string name="remove_ads_done_badge">Iklan dihapus ✓</string>
-    <string name="remove_ads_done_sub">Iklan tidak lagi ditampilkan.</string>
-    <string name="remove_ads_restore">Pulihkan pembelian</string>
-    <string name="remove_ads_play_note">Pembayaran diproses melalui Google Play.</string>
-    <string name="remove_ads_status_connecting">Menghubungkan ke Google Play…</string>
-    <string name="remove_ads_status_connected">Terhubung ke Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play tidak tersedia saat ini. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_product_unavailable">Item hapus iklan tidak dapat dimuat. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_purchasing">Membuka layar pembayaran…</string>
-    <string name="remove_ads_status_pending">Pembayaran Anda menunggu persetujuan. Iklan akan hilang setelah disetujui.</string>
-    <string name="remove_ads_status_purchased">Iklan dihapus.</string>
-    <string name="remove_ads_status_restored">Pembelian dipulihkan.</string>
-    <string name="remove_ads_status_restore_empty">Tidak ada pembelian untuk dipulihkan.</string>
-    <string name="remove_ads_status_canceled">Pembelian dibatalkan.</string>
-    <string name="remove_ads_status_failed">Pembelian tidak dapat diselesaikan. Silakan coba lagi sebentar lagi.</string>
-    <string name="remove_ads_status_already_owned">Anda sudah memiliki item ini. Memuat pembelian Anda…</string>
+    <!-- 설정: 앱 공유하기 · 개발자의 다른 앱 보기 (Rule 14, v1.0.6) -->
+    <string name="share_section_title">Bagikan &amp; aplikasi lain</string>
+    <string name="settings_share_title">Bagikan aplikasi</string>
+    <string name="settings_share_sub">Perkenalkan aplikasi ini ke teman</string>
+    <string name="settings_more_apps_title">Lihat aplikasi lain dari pengembang</string>
+    <string name="settings_more_apps_sub">Jelajahi aplikasi lain buatan pengembang</string>
+    <string name="share_chooser_title">Bagikan aplikasi</string>
+    <string name="share_app_desc">Catat siklus haid dengan mudah dan lihat jadwal berikutnya, masa ovulasi, dan masa subur sekilas.</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="toast_share_failed">Tidak ada aplikasi untuk berbagi</string>
 
     <plurals name="record_duration_days">
         <item quantity="other">%1$d hari</item>

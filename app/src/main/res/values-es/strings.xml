@@ -160,26 +160,16 @@
     <string name="weekday_short_pattern">EEE</string>
 
 
-    <!-- 인앱 결제: 광고 제거 (remove_ads, 1회성 비소모성 · v1.0.4) -->
-    <string name="remove_ads_title">Quitar anuncios</string>
-    <string name="remove_ads_sub">Con una sola compra los anuncios desaparecen para siempre en esta cuenta de Google. Si reinstalas la app, usa Restaurar compra para recuperarla.</string>
-    <string name="remove_ads_button">Quitar anuncios · %1$s</string>
-    <string name="remove_ads_done_badge">Anuncios quitados ✓</string>
-    <string name="remove_ads_done_sub">Los anuncios ya no se muestran.</string>
-    <string name="remove_ads_restore">Restaurar compra</string>
-    <string name="remove_ads_play_note">El pago se procesa a través de Google Play.</string>
-    <string name="remove_ads_status_connecting">Conectando con Google Play…</string>
-    <string name="remove_ads_status_connected">Conectado a Google Play.</string>
-    <string name="remove_ads_status_unavailable">Google Play no está disponible ahora. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_product_unavailable">No se pudo cargar el producto para quitar anuncios. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_purchasing">Abriendo la pantalla de pago…</string>
-    <string name="remove_ads_status_pending">Tu pago está pendiente de aprobación. Los anuncios desaparecerán cuando se apruebe.</string>
-    <string name="remove_ads_status_purchased">Anuncios quitados.</string>
-    <string name="remove_ads_status_restored">Compra restaurada.</string>
-    <string name="remove_ads_status_restore_empty">No se encontró ninguna compra para restaurar.</string>
-    <string name="remove_ads_status_canceled">Compra cancelada.</string>
-    <string name="remove_ads_status_failed">No se pudo completar la compra. Inténtalo de nuevo en un momento.</string>
-    <string name="remove_ads_status_already_owned">Ya tienes este producto. Cargando tu compra…</string>
+    <!-- 설정: 앱 공유하기 · 개발자의 다른 앱 보기 (Rule 14, v1.0.6) -->
+    <string name="share_section_title">Compartir y más apps</string>
+    <string name="settings_share_title">Compartir la app</string>
+    <string name="settings_share_sub">Recomienda esta app a un amigo</string>
+    <string name="settings_more_apps_title">Ver más apps del desarrollador</string>
+    <string name="settings_more_apps_sub">Explora otras apps del desarrollador</string>
+    <string name="share_chooser_title">Compartir app</string>
+    <string name="share_app_desc">Registra tu ciclo de forma sencilla y consulta de un vistazo tu próxima regla, ovulación y días fértiles.</string>
+    <string name="share_app_message">%1$s — %2$s\n%3$s</string>
+    <string name="toast_share_failed">No hay ninguna app disponible para compartir</string>
 
     <plurals name="record_duration_days">
         <item quantity="one">%1$d día</item>
